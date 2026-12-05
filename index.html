@@ -166,6 +166,23 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
 .trip .nm{font-weight:800;font-size:18px}
 .badge{display:inline-block;font-size:12px;font-weight:800;background:var(--accent);color:var(--ink);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .leaflet-container{font:inherit}
+.hbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:20px;font-weight:900;color:var(--accent);cursor:pointer}
+#help .ov-body{font-size:17px}
+#help .intro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+#help .intro h2{margin:0 0 6px;font-size:22px}
+#help details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:10px 0;overflow:hidden}
+#help summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px;font-weight:800;font-size:18px;cursor:pointer}
+#help summary::-webkit-details-marker{display:none}
+#help summary .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-size:16px}
+#help summary:after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .2s}
+#help details[open] summary:after{transform:rotate(180deg)}
+#help .in{padding:0 16px 16px}
+#help ol,#help ul{margin:6px 0;padding-left:24px}
+#help li{margin:8px 0}
+#help .tip{background:var(--card2);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:15px}
+#help .warn{background:var(--card2);border-left:4px solid var(--danger);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:15px}
+#help .k{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:0 8px;font-weight:700;white-space:nowrap}
+#help .q{font-weight:800;margin:14px 0 2px}
 </style>
 </head>
 <body>
@@ -173,6 +190,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
 <header id="top">
   <button class="trip-btn" id="tripBtn"><small>Aktiv resa ▾</small><b id="tripName">–</b></button>
   <span id="netPill" class="pill" hidden></span>
+  <button class="hbtn" id="helpBtn" aria-label="Manual">?</button>
 </header>
 
 <main id="main">
@@ -266,6 +284,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
       <button class="btn sm block" id="persistBtn">Be om permanent lagring</button>
     </div>
 
+    <div class="sec">Hjälp</div>
+    <button class="btn block" data-help>📖 Öppna manualen</button>
+
     <div class="sec">Installera</div>
     <div class="card sm" id="installInfo"></div>
   </section>
@@ -309,6 +330,121 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
     <div class="hint" style="margin-top:-10px">Tidslinjen sorteras efter tid. Ändra tiden för att flytta stoppet.</div>
     <div style="height:26px"></div>
     <button class="btn danger block" id="edDelete">Radera stopp</button>
+  </div>
+</div>
+
+<!-- MANUAL -->
+<div id="help" class="overlay" hidden>
+  <div class="ov-bar">
+    <div class="side"><button class="btn ghost" data-close>‹ Stäng</button></div>
+    <div class="ttl">Manual</div><div class="side r"></div>
+  </div>
+  <div class="ov-body">
+    <div class="intro">
+      <h2>👋 Välkommen till Färdminne</h2>
+      Appen är en dagbok för din MC-resa. <b>Du stannar → trycker STOPP → klart.</b> Platsen och tiden sparas. Efter resan har du alla stopp i en tidslinje som hjälper dig att göra YouTube-videon.
+      <div class="tip">Tryck på en rubrik nedan för att läsa den. Börja med nummer 1.</div>
+    </div>
+
+    <details open><summary><span class="num">1</span>Installera appen</summary><div class="in">
+      <p>Gör så här <b>en gång</b>. Då hamnar appen på hemskärmen som en vanlig app.</p>
+      <p><b>📱 iPhone</b></p>
+      <ol><li>Öppna sidan i <b>Safari</b> (inte Chrome).</li><li>Tryck på <span class="k">Dela ⬆︎</span> längst ner.</li><li>Välj <span class="k">Lägg till på hemskärmen</span>.</li><li>Tryck <span class="k">Lägg till</span>.</li></ol>
+      <p><b>🤖 Android</b></p>
+      <ol><li>Öppna sidan i <b>Chrome</b>.</li><li>Tryck på <span class="k">⋮</span> uppe till höger.</li><li>Välj <span class="k">Installera app</span> eller <span class="k">Lägg till på startskärmen</span>.</li></ol>
+      <div class="warn"><b>Viktigt!</b> Öppna sedan <b>alltid</b> appen med ikonen på hemskärmen. Om du öppnar sidan i webbläsaren i stället ser du inte dina stopp, eftersom de sparas separat.</div>
+    </div></details>
+
+    <details><summary><span class="num">2</span>Första gången</summary><div class="in">
+      <p>Telefonen frågar om lov. Svara <b>Tillåt</b> på allt:</p>
+      <ul><li>📍 <b>Plats</b>, så att appen vet var du stannade.</li><li>📷 <b>Kamera</b>, för att ta foton.</li><li>🎙 <b>Mikrofon</b>, för röstmemon.</li></ul>
+      <div class="tip">Svarade du Nej av misstag? Se <b>Problem och lösningar</b> längst ner.</div>
+    </div></details>
+
+    <details><summary><span class="num">3</span>Innan resan</summary><div class="in">
+      <ol><li>Tryck på <span class="k">🗂️ Resor</span> längst ner.</li><li>Tryck <span class="k">＋ Ny resa</span>.</li><li>Skriv ett namn, t.ex. <i>Norrlandsturen 2026</i>, och tryck OK.</li></ol>
+      <p>Nu är resan <b>AKTIV</b>. Alla nya stopp hamnar i den.</p>
+      <div class="tip">Glömde du? Ingen fara. Om du trycker STOPP utan någon resa skapas en automatiskt, och du kan byta namn på den senare.</div>
+    </div></details>
+
+    <details><summary><span class="num">4</span>Under resan: tryck STOPP</summary><div class="in">
+      <p>Varje gång du stannar någonstans du vill komma ihåg (fika, utsikt, tankning …):</p>
+      <ol><li>Öppna appen.</li><li>Tryck på den stora orange knappen <span class="k">STOPP</span>.</li><li><b>Klart!</b> Tid och plats är sparade.</li></ol>
+      <p>Ett fönster öppnas där du <b>kan</b> lägga till mer om du vill:</p>
+      <ul><li><b>Taggar</b>: tryck t.ex. ☕ Fika eller ⭐ Höjdpunkt.</li><li><b>Anteckning</b>: skriv vad som hände.</li><li><span class="k">📷 Ta foto</span>: ta en bild som minne.</li><li><span class="k">🎙 Spela in röstmemo</span>: prata in en kommentar. Tryck igen för att stoppa.</li></ul>
+      <p>Tryck <span class="k">‹ Klar</span> uppe till vänster när du är färdig. Allt sparas automatiskt.</p>
+      <div class="tip"><b>Har du handskar på?</b> Använd <span class="k">📷 Stopp + foto</span> eller <span class="k">🎙 Stopp + röst</span>. Då sparas stoppet och kameran eller inspelningen startar direkt. Det är ofta enklare att prata in ett röstmemo än att skriva.</div>
+    </div></details>
+
+    <details><summary><span class="num">5</span>Ingen täckning?</summary><div class="in">
+      <p>Det är inga problem. Appen fungerar ändå:</p>
+      <ul><li>GPS-positionen sparas utan internet.</li><li>Adressen (t.ex. <i>Gränna</i>) hämtas <b>automatiskt</b> när du får täckning igen.</li><li>Uppe till höger syns <span class="k">📴 Offline</span> eller <span class="k">⏳ adresser</span> så länge något väntar.</li></ul>
+      <p>Kartan i tidslinjen visas bara när du har internet.</p>
+    </div></details>
+
+    <details><summary><span class="num">6</span>Efter resan: Tidslinjen</summary><div class="in">
+      <p>Tryck på <span class="k">🧭 Tidslinje</span>. Där ser du alla stopp i tidsordning, med karta, bilder och anteckningar.</p>
+      <ul>
+        <li><b>Ändra ett stopp:</b> tryck på det.</li>
+        <li><b>Glömde du ett stopp?</b> Tryck <span class="k">＋ Stopp</span>, ställ in <b>Tid</b> och välj plats med <span class="k">🗺 Välj på karta</span>.</li>
+        <li><b>Fel ordning?</b> Ändra stoppets <b>Tid</b>, så flyttas det automatiskt.</li>
+        <li><b>Fel plats?</b> Öppna stoppet och tryck <span class="k">🗺 Välj på karta</span>. Flytta kartan tills det röda korset är på rätt ställe och tryck <span class="k">Använd platsen</span>.</li>
+        <li><b>Ta bort ett stopp:</b> öppna det och tryck <span class="k">Radera stopp</span> längst ner.</li>
+        <li><b>Se en bild i stort format:</b> tryck på bilden.</li>
+      </ul>
+      <div class="tip">Klockslagen i tidslinjen stämmer med klockan i din kamera eller GoPro. Då är det lätt att hitta rätt videoklipp.</div>
+    </div></details>
+
+    <details><summary><span class="num">7</span>Till videon: Export</summary><div class="in">
+      <p>Tryck på <span class="k">🎬 Export</span> och välj resa överst.</p>
+      <ul>
+        <li><b>🎬 YouTube-kapitel</b>: skriv hur lång videon blir i minuter. Tryck <span class="k">📋 Kopiera</span> och klistra in i videobeskrivningen på YouTube. Justera tiderna när videon är klar.</li>
+        <li><b>📝 Manus / stopplista</b>: alla stopp som text. Ha den bredvid när du klipper.</li>
+        <li><b>🖥 Rapport för datorn</b>: en fil med allt, inklusive bilder, röstmemon och karta. Skicka den till datorn (se steg 8).</li>
+        <li><b>🗺 GPX-fil</b>: stoppen som kartpunkter för andra kartprogram.</li>
+      </ul>
+      <p><b>Få filen till datorn:</b> tryck <span class="k">↗ Dela / Spara i Filer</span> och välj t.ex. AirDrop, mejl, iCloud Drive eller Google Drive.</p>
+    </div></details>
+
+    <details><summary><span class="num">8</span>På datorn: lägg till GPS-spåret</summary><div class="in">
+      <p>Har du kört med en GPS-tracker eller en app som spelar in rutten (t.ex. Sizzapp)? Då kan du slå ihop rutten med dina stopp.</p>
+      <ol>
+        <li>Öppna <b>rapportfilen</b> från steg 7 på datorn. Dubbelklicka så öppnas den i webbläsaren.</li>
+        <li>Exportera resans rutt som <b>GPX</b> från din GPS-app.</li>
+        <li><b>Dra in GPX-filen</b> i rapporten, eller klicka <span class="k">＋ Lägg till GPX-spår</span>.</li>
+        <li>Rutten och dina stopp syns på kartan, med kilometer och körtid mellan stoppen.</li>
+        <li><b>Bocka ur</b> stopp som inte ska vara med.</li>
+        <li>Välj <b>Mobilens position</b> eller <b>Spårets position</b> för varje stopp.</li>
+        <li>Under <b>Föreslagna stopp</b> ser du platser där du stod still utan att trycka STOPP. Bocka i de du vill ha med och ge dem ett namn.</li>
+        <li>Klicka <span class="k">⬇ GPX med waypoints</span>, <span class="k">⬇ KML för Google Earth</span> eller <span class="k">⬇ Sträckor</span>.</li>
+      </ol>
+      <div class="tip">Dina val sparas i datorns webbläsare. Du kan stänga rapporten och fortsätta senare.</div>
+    </div></details>
+
+    <details><summary><span class="num">9</span>Säkerhetskopiera (viktigt!)</summary><div class="in">
+      <p>Allt sparas <b>bara i din telefon</b>. Om telefonen går sönder eller appen tas bort försvinner allt. Gör därför en backup efter varje resa:</p>
+      <ol><li>Tryck <span class="k">🗂️ Resor</span>.</li><li>Tryck <span class="k">💾 Spara backup</span>.</li><li>Tryck <span class="k">↗ Dela / Spara i Filer</span> och spara i iCloud Drive eller Google Drive, eller mejla den till dig själv.</li></ol>
+      <p><b>Ny telefon?</b> Installera appen, gå till <span class="k">🗂️ Resor</span> → <span class="k">⤴ Återställ från backup</span> och välj backupfilen.</p>
+      <div class="tip">Appen påminner dig med en gul ruta när det är dags för backup.</div>
+    </div></details>
+
+    <details><summary><span class="num">?</span>Problem och lösningar</summary><div class="in">
+      <p class="q">📍 "Platsåtkomst nekad" / ingen position</p>
+      <p>iPhone: <i>Inställningar → Integritet → Platstjänster</i>. Kontrollera att Platstjänster är på och att Safari-webbplatser har åtkomst. Android: tryck på hänglåset vid adressen i Chrome → <i>Behörigheter → Plats → Tillåt</i>. Du kan också öppna stoppet och trycka <span class="k">📍 Nuvarande position</span> igen.</p>
+      <p class="q">🎙 Mikrofonen fungerar inte</p>
+      <p>Ge appen tillåtelse att använda mikrofonen på samma sätt som för plats ovan. Starta sedan om appen.</p>
+      <p class="q">🏠 Alla mina stopp är borta!</p>
+      <p>Har du öppnat sidan i webbläsaren i stället för med ikonen? Stäng den och öppna appen med <b>ikonen på hemskärmen</b>.</p>
+      <p class="q">🗺 Kartan syns inte</p>
+      <p>Kartan kräver internet. Den visas när du har täckning igen.</p>
+      <p class="q">🏷 Adressen blev fel eller konstig</p>
+      <p>Öppna stoppet och skriv en egen <b>Rubrik</b>, t.ex. <i>Fika vid sjön</i>. Den används överallt: i tidslinjen, kapitlen och exporten.</p>
+      <p class="q">⏰ Stoppet har fel tid</p>
+      <p>Öppna stoppet, ändra <b>Tid</b> längst ner, så sorteras tidslinjen om.</p>
+    </div></details>
+
+    <div style="height:10px"></div>
+    <button class="btn accent block" data-close>Jag fattar – stäng manualen</button>
   </div>
 </div>
 
@@ -1506,6 +1642,9 @@ function bind() {
   };
 
   $('#lightbox').onclick = () => closeOv();
+  $('#helpBtn').onclick = () => openHelp();
+  $('#help').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeOv(); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-help]')) openHelp(); });
   $('#fileDlg').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.id === 'fileDlg') closeOv(); });
   $('#fdShare').onclick = shareReady;
   $('#fdDown').onclick = downloadReady;
@@ -1554,6 +1693,7 @@ function bind() {
   window.addEventListener('pagehide', flushSaves);
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; if (S.view === 'ride') renderRide(); });
 }
+function openHelp() { if (!$('#help').hidden) return; openOv($('#help')); $('#help .ov-body').scrollTop = 0; }
 function openLightbox(id) { $('#lbImg').src = ''; mediaURL(id).then(u => $('#lbImg').src = u); openOv($('#lightbox')); }
 
 /* ---------- Start ---------- */
@@ -1570,6 +1710,7 @@ async function init() {
   } catch (e) { alert('Kunde inte öppna den lokala lagringen: ' + (e && e.message)); }
   bind();
   show('ride');
+  if (!(await DB.meta('helpSeen'))) { DB.meta('helpSeen', true); if (!S.stops.size) openHelp(); }
   processGeo();
   setInterval(processGeo, 60000);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
