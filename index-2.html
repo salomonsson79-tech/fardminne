@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1114">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Färdminne">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Färdminne</title>
+<style>
+:root{
+  --bg:#0e1114;--card:#171c22;--card2:#1f262e;--line:#2b333d;--text:#f3f5f7;--muted:#98a3af;
+  --accent:#ffa21f;--ink:#1a1100;--danger:#ff5f57;--ok:#3ecf8e;--r:16px;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-user-select:none;user-select:none}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea{-webkit-user-select:text;user-select:text}
+a{color:var(--accent)}
+header#top{display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 8px) 14px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+.trip-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;background:none;border:0;padding:2px 0;text-align:left;cursor:pointer}
+.trip-btn small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.trip-btn b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pill{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.pill.warn{color:var(--accent)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 28px}
+.tabbar{display:flex;border-top:1px solid var(--line);background:#0a0c0f;padding-bottom:var(--sab)}
+.tabbar button{flex:1;background:none;border:0;color:var(--muted);font-size:12px;font-weight:700;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;cursor:pointer}
+.tabbar .i{font-size:23px;line-height:1.1}
+.tabbar button.on{color:var(--accent)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-weight:650;cursor:pointer;text-align:center;text-decoration:none;color:var(--text)}
+.btn:active{filter:brightness(1.25)}
+.btn.sm{min-height:42px;font-size:15px;padding:0 12px}
+.btn.accent{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.btn.danger{background:transparent;color:var(--danger);border-color:rgba(255,95,87,.45)}
+.btn.ghost{background:none;border-color:transparent}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.btn{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:18px}
+.card p{margin:4px 0 12px}
+.muted{color:var(--muted)}
+.sm{font-size:14px}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:22px 2px 8px;font-weight:800}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:19px;margin-bottom:6px}
+
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px;margin-bottom:10px;font-size:15px}
+.banner .t{flex:1}
+.banner .x{background:none;border:0;color:var(--muted);font-size:20px;padding:0 4px;cursor:pointer}
+.banner .btn{margin-top:8px}
+
+.stop-wrap{display:flex;justify-content:center;padding:26px 0 22px}
+.big-stop{width:min(70vw,290px);height:min(70vw,290px);border-radius:50%;border:0;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#ffc067,var(--accent) 55%,#dd7700);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;
+  box-shadow:0 0 0 10px rgba(255,162,31,.15),0 0 0 22px rgba(255,162,31,.06),0 14px 34px rgba(0,0,0,.55);transition:transform .08s}
+.big-stop:active{transform:scale(.95)}
+.bs-main{font-size:clamp(42px,13vw,60px);letter-spacing:.05em;line-height:1}
+.bs-sub{font-size:15px;font-weight:700;opacity:.75;margin-top:6px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick .btn{min-height:64px;font-size:16px}
+.btn.rec.on{background:var(--danger);border-color:var(--danger);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,95,87,.25)}}
+
+.ri{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.ri .tm{font-weight:800;font-size:18px;min-width:52px}
+.ri .tt{flex:1;min-width:0}
+.ri .tt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri .ic{color:var(--muted);font-size:14px;white-space:nowrap}
+
+.tl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.tl-head .row{flex:none;flex-wrap:nowrap}
+.tl-head .btn{white-space:nowrap}
+#tlMapWrap{margin-bottom:8px}
+#tlMap{height:44vh;min-height:240px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#1b2128}
+.msg{padding:10px 2px;color:var(--muted);font-size:14px}
+.day{font-weight:800;margin:22px 2px 10px;font-size:15px;color:var(--accent)}
+.stop{display:flex;gap:12px;cursor:pointer;padding:12px}
+.stop.flash{outline:2px solid var(--accent)}
+.st-num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:15px}
+.st-body{flex:1;min-width:0}
+.st-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.st-time{font-weight:800;font-size:18px}
+.st-gap{font-size:13px;color:var(--muted)}
+.st-title{font-weight:700;font-size:17px;margin-top:2px}
+.st-addr{font-size:14px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.st-note{margin-top:6px;font-size:15px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.st-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tg{font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.st-thumbs{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.st-thumbs img{width:78px;height:78px;border-radius:10px;object-fit:cover;flex:none;background:var(--card2)}
+.st-meta{margin-top:6px;font-size:14px;color:var(--muted)}
+
+.overlay{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+.ov-bar{display:flex;align-items:center;gap:6px;padding:calc(var(--sat) + 6px) 8px 6px;border-bottom:1px solid var(--line)}
+.ov-bar .ttl{flex:1;text-align:center;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-bar .side{min-width:86px;display:flex}
+.ov-bar .side.r{justify-content:flex-end}
+.ov-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px calc(var(--sab) + 36px)}
+.saved{font-size:13px;color:var(--ok);opacity:0;transition:opacity .3s;padding-right:8px}
+.saved.show{opacity:1}
+.fld{display:block;margin:18px 0}
+.fld>span,.lbl{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;font-weight:800}
+input,textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:17px;color:var(--text);-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;min-height:110px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+.loc{margin-top:10px}
+.loc .addr{font-weight:600}
+.loc .status{color:var(--accent);font-size:15px;margin-top:2px}
+.loc .co{font-size:13px;color:var(--muted);margin:6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:16px;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:800}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.th{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--card2)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.xbtn{position:absolute;top:5px;right:5px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.7);border:0;color:#fff;font-size:17px;cursor:pointer}
+.au{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+.au audio{flex:1;min-width:0;height:44px}
+.au .d{font-size:13px;color:var(--muted)}
+.au .xbtn{position:static;flex:none;background:var(--card2)}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+
+.pk-search{display:flex;gap:8px;padding:10px 12px}
+.pk-search .btn{flex:none}
+#pkResults{padding:0 12px}
+#pkResults button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:15px;cursor:pointer}
+.pk-mapwrap{position:relative;flex:1;min-height:200px}
+#pkMap{position:absolute;inset:0;background:#1b2128}
+.crosshair{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:500}
+.crosshair:before,.crosshair:after{content:"";position:absolute;background:var(--danger);box-shadow:0 0 0 1px #000}
+.crosshair:before{left:21px;top:0;width:3px;height:44px}
+.crosshair:after{top:21px;left:0;height:3px;width:44px}
+.pk-actions{display:flex;gap:10px;padding:10px 12px calc(var(--sab) + 10px)}
+.pk-actions .btn{flex:1}
+
+.pin{background:none;border:0}
+.pin span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--ink);border:2px solid #1a1100;font:800 13px system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+
+#lightbox{background:#000;align-items:center;justify-content:center}
+#lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+.dlg{background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:20px}
+.dlg-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}
+.dlg-box h3{margin:0}
+.dlg-box p{margin:0 0 6px;color:var(--muted);word-break:break-all}
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 80px);transform:translate(-50%,20px);background:#f3f5f7;color:#111;padding:12px 18px;border-radius:14px;font-weight:650;font-size:15px;opacity:0;pointer-events:none;transition:all .2s;z-index:100;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.out{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;min-height:170px;white-space:pre}
+.inline{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inline .fld{margin:8px 0}
+.trip{display:flex;flex-direction:column;gap:8px}
+.trip.on{border-color:var(--accent)}
+.trip .nm{font-weight:800;font-size:18px}
+.badge{display:inline-block;font-size:12px;font-weight:800;background:var(--accent);color:var(--ink);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.leaflet-container{font:inherit}
+.hbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:20px;font-weight:900;color:var(--accent);cursor:pointer}
+#help .ov-body{font-size:17px}
+#help .intro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+#help .intro h2{margin:0 0 6px;font-size:22px}
+#help details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:10px 0;overflow:hidden}
+#help summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px;font-weight:800;font-size:18px;cursor:pointer}
+#help summary::-webkit-details-marker{display:none}
+#help summary .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-size:16px}
+#help summary:after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .2s}
+#help details[open] summary:after{transform:rotate(180deg)}
+#help .in{padding:0 16px 16px}
+#help ol,#help ul{margin:6px 0;padding-left:24px}
+#help li{margin:8px 0}
+#help .tip{background:var(--card2);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:15px}
+#help .warn{background:var(--card2);border-left:4px solid var(--danger);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:15px}
+#help .k{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:0 8px;font-weight:700;white-space:nowrap}
+#help .q{font-weight:800;margin:14px 0 2px}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <button class="trip-btn" id="tripBtn"><small>Aktiv resa ▾</small><b id="tripName">–</b></button>
+  <span id="netPill" class="pill" hidden></span>
+  <button class="hbtn" id="helpBtn" aria-label="Manual">?</button>
+</header>
+
+<main id="main">
+  <!-- KÖR -->
+  <section class="view" id="v-ride">
+    <div id="banners"></div>
+    <div class="stop-wrap">
+      <button class="big-stop" id="bigStop"><span class="bs-main">STOPP</span><span class="bs-sub">Spara plats &amp; tid</span></button>
+    </div>
+    <div class="quick">
+      <button class="btn" id="qPhoto">📷 Stopp + foto</button>
+      <button class="btn rec" id="qVoice">🎙 Stopp + röst</button>
+    </div>
+    <div class="sec">Senaste stopp</div>
+    <div id="recent"></div>
+  </section>
+
+  <!-- TIDSLINJE -->
+  <section class="view" id="v-tl" hidden>
+    <div class="tl-head">
+      <div id="tlStats" class="muted sm"></div>
+      <div class="row">
+        <button class="btn sm" id="tlMapToggle">🗺 Karta</button>
+        <button class="btn sm accent" id="tlAdd">＋ Stopp</button>
+      </div>
+    </div>
+    <div id="tlMapWrap"><div id="tlMap"></div><div id="tlMapMsg" class="msg" hidden></div></div>
+    <div id="tlList"></div>
+  </section>
+
+  <!-- EXPORT -->
+  <section class="view" id="v-ex" hidden>
+    <label class="fld" style="margin-top:4px"><span>Resa att exportera</span><select id="exTrip"></select></label>
+
+    <div class="card">
+      <h3>🎬 YouTube-kapitel</h3>
+      <p class="muted sm">Utkast till kapitel. Tiderna fördelas efter hur länge resan pågick, så justera dem när videon är klippt.</p>
+      <div class="inline">
+        <label class="fld"><span>Videolängd (min)</span><input id="chLen" type="number" inputmode="numeric" min="1" value="15"></label>
+        <label class="fld"><span>Första kapitlet</span><input id="chIntro" value="Intro"></label>
+      </div>
+      <label class="fld" style="margin-top:0"><span>Vilka stopp</span>
+        <select id="chFilter">
+          <option value="all">Alla stopp</option>
+          <option value="content">Stopp med anteckning, bild, röst eller tagg</option>
+          <option value="star">Bara ⭐ Höjdpunkter</option>
+        </select></label>
+      <textarea id="chOut" class="out" readonly></textarea>
+      <div id="chWarn" class="hint"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" data-copy="chOut">📋 Kopiera</button><button class="btn" data-share="chOut">↗ Dela</button></div>
+    </div>
+
+    <div class="card">
+      <h3>📝 Manus / stopplista</h3>
+      <p class="muted sm">Alla stopp i tidsordning med klockslag, tid mellan stoppen, adress, anteckningar och kartlänk. Ha den bredvid när du klipper.</p>
+      <textarea id="txOut" class="out" readonly></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" data-copy="txOut">📋 Kopiera</button><button class="btn" data-share="txOut">↗ Dela</button><button class="btn" id="txFile">💾 .txt</button></div>
+    </div>
+
+    <div class="card">
+      <h3>🖥 Rapport för datorn</h3>
+      <p class="muted sm">En HTML-fil med hela tidslinjen, bilder, röstmemon och karta. Öppna den på datorn när du redigerar, så har du allt på ett ställe.</p>
+      <button class="btn accent block" id="repBtn">Skapa rapport</button>
+    </div>
+
+    <div class="card">
+      <h3>🗺 GPX-fil</h3>
+      <p class="muted sm">Stoppen som kartpunkter. Fungerar i Google My Maps, Garmin, Calimoto, och i redigeringsverktyg för animerade ruttkartor.</p>
+      <button class="btn block" id="gpxBtn">Skapa GPX</button>
+    </div>
+  </section>
+
+  <!-- RESOR -->
+  <section class="view" id="v-trips" hidden>
+    <button class="btn accent block" id="newTrip">＋ Ny resa</button>
+    <div class="sec">Dina resor</div>
+    <div id="tripList"></div>
+
+    <div class="sec">Säkerhetskopia</div>
+    <div class="card">
+      <p class="sm" id="backupInfo"></p>
+      <button class="btn accent block" id="backupBtn">💾 Spara backup (alla resor)</button>
+      <div style="height:10px"></div>
+      <button class="btn block" id="importBtn">⤴ Återställ från backup</button>
+      <div class="hint">Backupen innehåller allt: text, bilder och röstmemon. Spara den i Filer/iCloud/Google Drive eller skicka den till datorn.</div>
+    </div>
+
+    <div class="sec">Lagring</div>
+    <div class="card">
+      <p class="sm" id="storageInfo">–</p>
+      <button class="btn sm block" id="persistBtn">Be om permanent lagring</button>
+    </div>
+
+    <div class="sec">Hjälp</div>
+    <button class="btn block" data-help>📖 Öppna manualen</button>
+
+    <div class="sec">Installera</div>
+    <div class="card sm" id="installInfo"></div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-view="ride" class="on"><span class="i">🏍️</span>Kör</button>
+  <button data-view="tl"><span class="i">🧭</span>Tidslinje</button>
+  <button data-view="ex"><span class="i">🎬</span>Export</button>
+  <button data-view="trips"><span class="i">🗂️</span>Resor</button>
+</nav>
+
+<!-- REDIGERA STOPP -->
+<div id="editor" class="overlay" hidden>
+  <div class="ov-bar">
+    <div class="side"><button class="btn ghost" data-close>‹ Klar</button></div>
+    <div class="ttl" id="edTitle">Stopp</div>
+    <div class="side r"><span class="saved" id="edSaved">✓ Sparat</span></div>
+  </div>
+  <div class="ov-body" id="edBody">
+    <div class="card loc">
+      <div id="edAddr"></div>
+      <div id="edCoords" class="co"></div>
+      <div class="row">
+        <button class="btn sm" id="edLocate">📍 Nuvarande position</button>
+        <button class="btn sm" id="edPick">🗺 Välj på karta</button>
+      </div>
+    </div>
+    <label class="fld"><span>Rubrik</span><input id="edPlace" placeholder="Fylls i automatiskt med platsnamn" enterkeyhint="done"></label>
+    <div class="fld"><span>Taggar</span><div id="edTags" class="chips"></div></div>
+    <label class="fld"><span>Anteckning</span><textarea id="edNote" rows="4" placeholder="Vad hände här? Vad vill du komma ihåg till videon?"></textarea></label>
+    <div class="fld"><span>Bilder</span>
+      <div id="edPhotos" class="thumbs"></div>
+      <div class="row"><button class="btn" id="edCam">📷 Ta foto</button><button class="btn" id="edLib">🖼 Välj bilder</button></div>
+    </div>
+    <div class="fld"><span>Röstmemon</span>
+      <div id="edAudio"></div>
+      <button class="btn rec block" id="edRec">🎙 Spela in röstmemo</button>
+    </div>
+    <label class="fld"><span>Tid</span><input id="edTime" type="datetime-local"></label>
+    <div class="hint" style="margin-top:-10px">Tidslinjen sorteras efter tid. Ändra tiden för att flytta stoppet.</div>
+    <div style="height:26px"></div>
+    <button class="btn danger block" id="edDelete">Radera stopp</button>
+  </div>
+</div>
+
+<!-- MANUAL -->
+<div id="help" class="overlay" hidden>
+  <div class="ov-bar">
+    <div class="side"><button class="btn ghost" data-close>‹ Stäng</button></div>
+    <div class="ttl">Manual</div><div class="side r"></div>
+  </div>
+  <div class="ov-body">
+    <div class="intro">
+      <h2>👋 Välkommen till Färdminne</h2>
+      Appen är en dagbok för din MC-resa. <b>Du stannar → trycker STOPP → klart.</b> Platsen och tiden sparas. Efter resan har du alla stopp i en tidslinje som hjälper dig att göra YouTube-videon.
+      <div class="tip">Tryck på en rubrik nedan för att läsa den. Börja med nummer 1.</div>
+    </div>
+
+    <details open><summary><span class="num">1</span>Installera appen</summary><div class="in">
+      <p>Gör så här <b>en gång</b>. Då hamnar appen på hemskärmen som en vanlig app.</p>
+      <p><b>📱 iPhone</b></p>
+      <ol><li>Öppna sidan i <b>Safari</b> (inte Chrome).</li><li>Tryck på <span class="k">Dela ⬆︎</span> längst ner.</li><li>Välj <span class="k">Lägg till på hemskärmen</span>.</li><li>Tryck <span class="k">Lägg till</span>.</li></ol>
+      <p><b>🤖 Android</b></p>
+      <ol><li>Öppna sidan i <b>Chrome</b>.</li><li>Tryck på <span class="k">⋮</span> uppe till höger.</li><li>Välj <span class="k">Installera app</span> eller <span class="k">Lägg till på startskärmen</span>.</li></ol>
+      <div class="warn"><b>Viktigt!</b> Öppna sedan <b>alltid</b> appen med ikonen på hemskärmen. Om du öppnar sidan i webbläsaren i stället ser du inte dina stopp, eftersom de sparas separat.</div>
+    </div></details>
+
+    <details><summary><span class="num">2</span>Första gången</summary><div class="in">
+      <p>Telefonen frågar om lov. Svara <b>Tillåt</b> på allt:</p>
+      <ul><li>📍 <b>Plats</b>, så att appen vet var du stannade.</li><li>📷 <b>Kamera</b>, för att ta foton.</li><li>🎙 <b>Mikrofon</b>, för röstmemon.</li></ul>
+      <div class="tip">Svarade du Nej av misstag? Se <b>Problem och lösningar</b> längst ner.</div>
+    </div></details>
+
+    <details><summary><span class="num">3</span>Innan resan</summary><div class="in">
+      <ol><li>Tryck på <span class="k">🗂️ Resor</span> längst ner.</li><li>Tryck <span class="k">＋ Ny resa</span>.</li><li>Skriv ett namn, t.ex. <i>Norrlandsturen 2026</i>, och tryck OK.</li></ol>
+      <p>Nu är resan <b>AKTIV</b>. Alla nya stopp hamnar i den.</p>
+      <div class="tip">Glömde du? Ingen fara. Om du trycker STOPP utan någon resa skapas en automatiskt, och du kan byta namn på den senare.</div>
+    </div></details>
+
+    <details><summary><span class="num">4</span>Under resan: tryck STOPP</summary><div class="in">
+      <p>Varje gång du stannar någonstans du vill komma ihåg (fika, utsikt, tankning …):</p>
+      <ol><li>Öppna appen.</li><li>Tryck på den stora orange knappen <span class="k">STOPP</span>.</li><li><b>Klart!</b> Tid och plats är sparade.</li></ol>
+      <p>Ett fönster öppnas där du <b>kan</b> lägga till mer om du vill:</p>
+      <ul><li><b>Taggar</b>: tryck t.ex. ☕ Fika eller ⭐ Höjdpunkt.</li><li><b>Anteckning</b>: skriv vad som hände.</li><li><span class="k">📷 Ta foto</span>: ta en bild som minne.</li><li><span class="k">🎙 Spela in röstmemo</span>: prata in en kommentar. Tryck igen för att stoppa.</li></ul>
+      <p>Tryck <span class="k">‹ Klar</span> uppe till vänster när du är färdig. Allt sparas automatiskt.</p>
+      <div class="tip"><b>Har du handskar på?</b> Använd <span class="k">📷 Stopp + foto</span> eller <span class="k">🎙 Stopp + röst</span>. Då sparas stoppet och kameran eller inspelningen startar direkt. Det är ofta enklare att prata in ett röstmemo än att skriva.</div>
+    </div></details>
+
+    <details><summary><span class="num">5</span>Ingen täckning?</summary><div class="in">
+      <p>Det är inga problem. Appen fungerar ändå:</p>
+      <ul><li>GPS-positionen sparas utan internet.</li><li>Adressen (t.ex. <i>Gränna</i>) hämtas <b>automatiskt</b> när du får täckning igen.</li><li>Uppe till höger syns <span class="k">📴 Offline</span> eller <span class="k">⏳ adresser</span> så länge något väntar.</li></ul>
+      <p>Kartan i tidslinjen visas bara när du har internet.</p>
+    </div></details>
+
+    <details><summary><span class="num">6</span>Efter resan: Tidslinjen</summary><div class="in">
+      <p>Tryck på <span class="k">🧭 Tidslinje</span>. Där ser du alla stopp i tidsordning, med karta, bilder och anteckningar.</p>
+      <ul>
+        <li><b>Ändra ett stopp:</b> tryck på det.</li>
+        <li><b>Glömde du ett stopp?</b> Tryck <span class="k">＋ Stopp</span>, ställ in <b>Tid</b> och välj plats med <span class="k">🗺 Välj på karta</span>.</li>
+        <li><b>Fel ordning?</b> Ändra stoppets <b>Tid</b>, så flyttas det automatiskt.</li>
+        <li><b>Fel plats?</b> Öppna stoppet och tryck <span class="k">🗺 Välj på karta</span>. Flytta kartan tills det röda korset är på rätt ställe och tryck <span class="k">Använd platsen</span>.</li>
+        <li><b>Ta bort ett stopp:</b> öppna det och tryck <span class="k">Radera stopp</span> längst ner.</li>
+        <li><b>Se en bild i stort format:</b> tryck på bilden.</li>
+      </ul>
+      <div class="tip">Klockslagen i tidslinjen stämmer med klockan i din kamera eller GoPro. Då är det lätt att hitta rätt videoklipp.</div>
+    </div></details>
+
+    <details><summary><span class="num">7</span>Till videon: Export</summary><div class="in">
+      <p>Tryck på <span class="k">🎬 Export</span> och välj resa överst.</p>
+      <ul>
+        <li><b>🎬 YouTube-kapitel</b>: skriv hur lång videon blir i minuter. Tryck <span class="k">📋 Kopiera</span> och klistra in i videobeskrivningen på YouTube. Justera tiderna när videon är klar.</li>
+        <li><b>📝 Manus / stopplista</b>: alla stopp som text. Ha den bredvid när du klipper.</li>
+        <li><b>🖥 Rapport för datorn</b>: en fil med allt, inklusive bilder, röstmemon och karta. Skicka den till datorn (se steg 8).</li>
+        <li><b>🗺 GPX-fil</b>: stoppen som kartpunkter för andra kartprogram.</li>
+      </ul>
+      <p><b>Få filen till datorn:</b> tryck <span class="k">↗ Dela / Spara i Filer</span> och välj t.ex. AirDrop, mejl, iCloud Drive eller Google Drive.</p>
+    </div></details>
+
+    <details><summary><span class="num">8</span>På datorn: lägg till GPS-spåret</summary><div class="in">
+      <p>Har du kört med en GPS-tracker eller en app som spelar in rutten (t.ex. Sizzapp)? Då kan du slå ihop rutten med dina stopp.</p>
+      <ol>
+        <li>Öppna <b>rapportfilen</b> från steg 7 på datorn. Dubbelklicka så öppnas den i webbläsaren.</li>
+        <li>Exportera resans rutt som <b>GPX</b> från din GPS-app.</li>
+        <li><b>Dra in GPX-filen</b> i rapporten, eller klicka <span class="k">＋ Lägg till GPX-spår</span>.</li>
+        <li>Rutten och dina stopp syns på kartan, med kilometer och körtid mellan stoppen.</li>
+        <li><b>Bocka ur</b> stopp som inte ska vara med.</li>
+        <li>Välj <b>Mobilens position</b> eller <b>Spårets position</b> för varje stopp.</li>
+        <li>Under <b>Föreslagna stopp</b> ser du platser där du stod still utan att trycka STOPP. Bocka i de du vill ha med och ge dem ett namn.</li>
+        <li>Klicka <span class="k">⬇ GPX med waypoints</span>, <span class="k">⬇ KML för Google Earth</span> eller <span class="k">⬇ Sträckor</span>.</li>
+      </ol>
+      <div class="tip">Dina val sparas i datorns webbläsare. Du kan stänga rapporten och fortsätta senare.</div>
+    </div></details>
+
+    <details><summary><span class="num">9</span>Säkerhetskopiera (viktigt!)</summary><div class="in">
+      <p>Allt sparas <b>bara i din telefon</b>. Om telefonen går sönder eller appen tas bort försvinner allt. Gör därför en backup efter varje resa:</p>
+      <ol><li>Tryck <span class="k">🗂️ Resor</span>.</li><li>Tryck <span class="k">💾 Spara backup</span>.</li><li>Tryck <span class="k">↗ Dela / Spara i Filer</span> och spara i iCloud Drive eller Google Drive, eller mejla den till dig själv.</li></ol>
+      <p><b>Ny telefon?</b> Installera appen, gå till <span class="k">🗂️ Resor</span> → <span class="k">⤴ Återställ från backup</span> och välj backupfilen.</p>
+      <div class="tip">Appen påminner dig med en gul ruta när det är dags för backup.</div>
+    </div></details>
+
+    <details><summary><span class="num">?</span>Problem och lösningar</summary><div class="in">
+      <p class="q">📍 "Platsåtkomst nekad" / ingen position</p>
+      <p>iPhone: <i>Inställningar → Integritet → Platstjänster</i>. Kontrollera att Platstjänster är på och att Safari-webbplatser har åtkomst. Android: tryck på hänglåset vid adressen i Chrome → <i>Behörigheter → Plats → Tillåt</i>. Du kan också öppna stoppet och trycka <span class="k">📍 Nuvarande position</span> igen.</p>
+      <p class="q">🎙 Mikrofonen fungerar inte</p>
+      <p>Ge appen tillåtelse att använda mikrofonen på samma sätt som för plats ovan. Starta sedan om appen.</p>
+      <p class="q">🏠 Alla mina stopp är borta!</p>
+      <p>Har du öppnat sidan i webbläsaren i stället för med ikonen? Stäng den och öppna appen med <b>ikonen på hemskärmen</b>.</p>
+      <p class="q">🗺 Kartan syns inte</p>
+      <p>Kartan kräver internet. Den visas när du har täckning igen.</p>
+      <p class="q">🏷 Adressen blev fel eller konstig</p>
+      <p>Öppna stoppet och skriv en egen <b>Rubrik</b>, t.ex. <i>Fika vid sjön</i>. Den används överallt: i tidslinjen, kapitlen och exporten.</p>
+      <p class="q">⏰ Stoppet har fel tid</p>
+      <p>Öppna stoppet, ändra <b>Tid</b> längst ner, så sorteras tidslinjen om.</p>
+    </div></details>
+
+    <div style="height:10px"></div>
+    <button class="btn accent block" data-close>Jag fattar – stäng manualen</button>
+  </div>
+</div>
+
+<!-- KARTVÄLJARE -->
+<div id="picker" class="overlay" hidden>
+  <div class="ov-bar">
+    <div class="side"><button class="btn ghost" data-close>Avbryt</button></div>
+    <div class="ttl">Välj plats</div><div class="side r"></div>
+  </div>
+  <div class="pk-search"><input id="pkQ" placeholder="Sök adress eller plats" enterkeyhint="search"><button class="btn sm" id="pkGo">Sök</button></div>
+  <div id="pkResults"></div>
+  <div class="pk-mapwrap"><div id="pkMap"></div><div class="crosshair"></div></div>
+  <div class="pk-actions"><button class="btn" id="pkMe">📍 Min position</button><button class="btn accent" id="pkUse">Använd platsen</button></div>
+</div>
+
+<div id="lightbox" class="overlay" hidden data-close><img id="lbImg" alt=""></div>
+
+<div id="fileDlg" class="overlay dlg" hidden>
+  <div class="dlg-box">
+    <h3>Filen är klar</h3>
+    <p id="fdName"></p>
+    <button class="btn accent" id="fdShare">↗ Dela / Spara i Filer</button>
+    <button class="btn" id="fdDown">⬇ Ladda ner</button>
+    <button class="btn ghost" data-close>Stäng</button>
+  </div>
+</div>
+
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fLib" accept="image/*" multiple hidden>
+<input type="file" id="fImport" accept=".json,application/json" hidden>
+<div id="toast"></div>
+
+<!-- Mall: extra stil för rapporten (används bara när rapporten skapas) -->
+<script type="text/plain" id="tplReportCSS">
+.panel{max-width:960px;margin:0 auto;padding:18px 18px 0}
+.panel h2{margin:0;font-size:22px}
+.panel h3{margin:26px 0 8px;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ph-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #d6d0c6;background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;color:#1d1f22}
+.btn:hover{background:#faf6ef}
+.btn.pri{background:#ffa21f;border-color:#e88a00}
+.btn.pri:hover{background:#ffb44a}
+.hint{color:#6b6f75;font-size:14px;margin:8px 0}
+.drop{border:2px dashed #e0b56b;border-radius:14px;padding:18px;text-align:center;color:#8a5a00;background:#fffaf0;margin-top:12px}
+body.drag .drop{background:#ffefcc;border-color:#e88a00}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:14px}
+.stat{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:13px;color:#6b6f75}
+.days{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;background:#fff;border-radius:12px;overflow:hidden}
+.days td{padding:7px 12px;border-top:1px solid #f0ebe3}
+.days td+td{text-align:right}
+.profwrap{background:#fff;border-radius:12px;margin-top:10px;padding:8px 8px 4px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+#prof{width:100%;height:150px;display:block}
+.proflbl{display:flex;justify-content:space-between;font-size:12px;color:#6b6f75;padding:0 4px}
+.wp{display:flex;gap:10px;background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,.07);align-items:flex-start}
+.wp.off{opacity:.45}
+.wp.off .ti{text-decoration:line-through}
+.wp .inc{display:flex;align-items:center;gap:6px;cursor:pointer;padding-top:4px}
+.wp .inc input{width:20px;height:20px;accent-color:#e88a00;cursor:pointer}
+.wp .main{flex:1;min-width:0}
+.wp .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.wp .tm{font-weight:700;white-space:nowrap}
+.wp .ti{flex:1;min-width:180px;font:inherit;font-weight:600;border:1px solid transparent;border-radius:8px;padding:5px 8px;background:#f8f5f0}
+.wp .ti:focus{border-color:#e88a00;outline:none;background:#fff}
+.wp .sub{font-size:14px;color:#55595f;margin-top:5px;display:flex;gap:14px;flex-wrap:wrap}
+.wp .sub label{cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.wp .leg{font-size:14px;color:#c36b00;margin-top:4px;font-weight:600}
+.wp .warn{color:#b42318}
+.wp .n{background:#ffa21f;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-weight:800;font-size:13px}
+.wp.cand .n{background:#9aa3ad;color:#fff}
+.wp.cand.on .n{background:#4a7bd0}
+.exp{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
+.thr{font-weight:400;font-size:14px;color:#55595f}
+.thr input{width:60px;font:inherit;padding:3px 6px;border:1px solid #d6d0c6;border-radius:6px}
+.stop.off{opacity:.4}
+.pin.off span{background:#c9c4bb;border-color:#888}
+.pin.cand span{background:#9aa3ad;color:#fff;border-color:#555}
+.pin.cand.on span{background:#4a7bd0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1f22;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2000}
+.toast.show{opacity:1}
+.days:empty{display:none}
+.wp .tm{font-size:15px}
+</script>
+
+<!-- Mall: rapportens program för GPX-sammanslagning (körs bara i rapporten på datorn) -->
+<script type="text/plain" id="tplReportJS">
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('fm-data').textContent);
+  var KEY = 'fardminne-merge-' + D.trip.id;
+  var ST = {stops: {}, cands: {}, thr: 10};
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) { ST.stops = sv.stops || {}; ST.cands = sv.cands || {}; ST.thr = sv.thr || 10; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+
+  var T = [], CUM = [], HAS_T = false, M = {}, CANDS = [];
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hav(a, b) { var r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r; var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 12742000 * Math.asin(Math.min(1, Math.sqrt(x))); }
+  function km(m) { return (m >= 100000 ? Math.round(m / 1000) : (m / 1000).toFixed(1).replace('.', ',')) + ' km'; }
+  function dist(m) { return m < 1000 ? Math.round(m) + ' m' : km(m); }
+  function hm(ms) { var min = Math.round(ms / 60000); if (min < 60) return min + ' min'; return Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : ''); }
+  function clock(t) { return new Date(t).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'}); }
+  function dayK(t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dayName(t) { var s = new Date(t).toLocaleDateString('sv-SE', {weekday: 'long', day: 'numeric', month: 'long'}); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function dayShort(t) { return new Date(t).toLocaleDateString('sv-SE', {weekday: 'short', day: 'numeric', month: 'short'}); }
+  var toastT;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+
+  /* ----- val per stopp ----- */
+  function sst(id) { return ST.stops[id] || (ST.stops[id] = {inc: true}); }
+  function cst(c) { return ST.cands[c.key] || (ST.cands[c.key] = {inc: false}); }
+  function title(s) { var o = ST.stops[s.id]; return o && o.title != null ? o.title : s.title; }
+  function ctitle(c) { var o = ST.cands[c.key]; return o && o.title != null ? o.title : (c.place ? c.place : 'Ej markerat stopp ' + clock(c.t)); }
+  function choice(s) { var o = sst(s.id); return o.pos || (s.lat != null ? 'phone' : 'track'); }
+  function pos(s) {
+    var m = M[s.id];
+    if (choice(s) === 'track' && m) return m;
+    if (s.lat != null) return {lat: s.lat, lng: s.lng, ele: m ? m.ele : null};
+    return m || null;
+  }
+
+  /* ----- GPX-inläsning ----- */
+  function parseGPX(text) {
+    var x = new DOMParser().parseFromString(text, 'application/xml');
+    if (x.getElementsByTagName('parsererror').length) throw new Error('Filen är inte en giltig GPX');
+    var els = x.getElementsByTagNameNS('*', 'trkpt');
+    if (!els.length) els = x.getElementsByTagNameNS('*', 'rtept');
+    var out = [];
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i], la = parseFloat(e.getAttribute('lat')), lo = parseFloat(e.getAttribute('lon'));
+      if (isNaN(la) || isNaN(lo)) continue;
+      var te = e.getElementsByTagNameNS('*', 'time')[0], ee = e.getElementsByTagNameNS('*', 'ele')[0];
+      var t = te ? Date.parse(te.textContent.trim()) : NaN, el = ee ? parseFloat(ee.textContent) : NaN;
+      out.push({lat: la, lng: lo, t: isNaN(t) ? null : t, ele: isNaN(el) ? null : el});
+    }
+    return out;
+  }
+  function loadFiles(files) {
+    files = [].slice.call(files).filter(function (f) { return /\.gpx$/i.test(f.name) || /gpx|xml/.test(f.type); });
+    if (!files.length) { toast('Välj en .gpx-fil'); return; }
+    Promise.all(files.map(function (f) { return f.text(); })).then(function (texts) {
+      var pts = [];
+      texts.forEach(function (tx, i) { try { pts = pts.concat(parseGPX(tx)); } catch (e) { toast(files[i].name + ': ' + e.message); } });
+      if (!pts.length) { toast('Hittade inga spårpunkter i filen'); return; }
+      T = T.concat(pts);
+      var timed = T.filter(function (p) { return p.t != null; });
+      HAS_T = timed.length >= T.length * 0.9;
+      if (HAS_T) {
+        T = timed.sort(function (a, b) { return a.t - b.t; });
+        T = T.filter(function (p, i) { return i === 0 || p.t !== T[i - 1].t; });
+      }
+      CUM = [0];
+      for (var k = 1; k < T.length; k++) CUM.push(CUM[k - 1] + hav(T[k - 1], T[k]));
+      matchAll(); findCands(); fitted = false;
+      renderAll();
+      toast('✓ ' + T.length.toLocaleString('sv-SE') + ' spårpunkter inlästa');
+      geocodeCands();
+    });
+  }
+  function clearTrack() { T = []; CUM = []; HAS_T = false; M = {}; CANDS = []; fitted = false; renderAll(); }
+
+  /* ----- matchning ----- */
+  function nearestTime(t) {
+    var lo = 0, hi = T.length - 1;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (T[mid].t < t) lo = mid; else hi = mid; }
+    return Math.abs(T[lo].t - t) <= Math.abs(T[hi].t - t) ? lo : hi;
+  }
+  function nearestDist(p) { var bi = 0, bd = Infinity; for (var i = 0; i < T.length; i++) { var d = hav(p, T[i]); if (d < bd) { bd = d; bi = i; } } return bi; }
+  function matchAll() {
+    M = {}; if (!T.length) return;
+    var t0 = T[0].t, t1 = T[T.length - 1].t;
+    D.stops.forEach(function (s) {
+      var idx = null, how = '';
+      if (HAS_T && s.time >= t0 - 1800000 && s.time <= t1 + 1800000) { idx = nearestTime(s.time); how = 'tid'; }
+      else if (s.lat != null) { idx = nearestDist(s); how = 'plats'; }
+      if (idx == null) return;
+      var p = T[idx];
+      M[s.id] = {idx: idx, lat: p.lat, lng: p.lng, ele: p.ele, how: how, dist: s.lat != null ? hav(s, p) : null};
+    });
+  }
+  function leg(ia, ib) {
+    if (ia == null || ib == null || !T.length) return null;
+    if (ib < ia) { var x = ia; ia = ib; ib = x; }
+    var mt = 0;
+    if (HAS_T) for (var k = ia + 1; k <= ib; k++) { var dt = T[k].t - T[k - 1].t, dd = CUM[k] - CUM[k - 1]; if (dt > 0 && dt <= 300000 && dd / (dt / 1000) > 1) mt += dt; }
+    return {d: CUM[ib] - CUM[ia], mt: HAS_T ? mt : null};
+  }
+  function segments() {
+    var segs = [], cur = [];
+    T.forEach(function (p, i) { if (i && HAS_T && p.t - T[i - 1].t > 1800000 && cur.length) { segs.push(cur); cur = []; } cur.push(p); });
+    if (cur.length) segs.push(cur);
+    return segs;
+  }
+
+  /* ----- glömda stopp: där fordonet stod still ----- */
+  function findCands() {
+    CANDS = [];
+    if (!HAS_T || T.length < 2) return;
+    var thr = Math.max(1, ST.thr) * 60000, i = 0, N = T.length;
+    while (i < N - 1) {
+      var j = i + 1;
+      while (j < N && hav(T[i], T[j]) < 120) j++;
+      var end = T[j - 1].t, dur = end - T[i].t;
+      if (j - 1 > i && dur >= thr) {
+        var la = 0, lo = 0, n = j - i;
+        for (var k = i; k < j; k++) { la += T[k].lat; lo += T[k].lng; }
+        CANDS.push({key: String(Math.round(T[i].t / 60000)), lat: la / n, lng: lo / n, ele: T[i].ele, t: T[i].t, end: end, dur: dur, idx: i});
+        i = j;
+      } else i++;
+    }
+    CANDS = CANDS.filter(function (c) {
+      return !D.stops.some(function (s) {
+        var nearT = s.time > c.t - 1200000 && s.time < c.end + 1200000;
+        var p = s.lat != null ? s : (M[s.id] || null);
+        return nearT && (!p || hav(p, c) < 500);
+      });
+    });
+  }
+  var geoQ = false;
+  function geocodeCands() {
+    if (geoQ) return; geoQ = true;
+    var list = CANDS.filter(function (c) { return !c.place; }), k = 0;
+    (function next() {
+      if (k >= list.length) { geoQ = false; return; }
+      var c = list[k++];
+      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=sv&lat=' + c.lat + '&lon=' + c.lng)
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var a = j.address || {};
+          var name = j.name || a.village || a.town || a.city || a.hamlet || a.road;
+          var loc = a.village || a.town || a.city || a.municipality;
+          if (name) c.place = name + (loc && loc !== name ? ', ' + loc : '');
+          renderLists(); drawMap();
+        })
+        .catch(function () {})
+        .then(function () { setTimeout(next, 1100); });
+    })();
+  }
+
+  /* ----- waypoints i tidsordning ----- */
+  function wps() {
+    var a = [];
+    D.stops.forEach(function (s) {
+      if (!sst(s.id).inc) return;
+      var p = pos(s);
+      a.push({kind: 'stop', id: s.id, t: s.time, title: title(s), lat: p ? p.lat : null, lng: p ? p.lng : null, ele: p ? p.ele : null, idx: M[s.id] ? M[s.id].idx : null, note: s.note, tags: s.tags, address: s.address});
+    });
+    CANDS.forEach(function (c) {
+      if (!cst(c).inc) return;
+      a.push({kind: 'cand', id: c.key, t: c.t, title: ctitle(c), lat: c.lat, lng: c.lng, ele: c.ele, idx: c.idx, note: 'Stod still ' + hm(c.dur) + ' (' + clock(c.t) + '–' + clock(c.end) + ')', tags: [], address: ''});
+    });
+    return a.sort(function (x, y) { return x.t - y.t; });
+  }
+  function legsByKey() {
+    var w = wps(), o = {};
+    for (var i = 1; i < w.length; i++) { var l = leg(w[i - 1].idx, w[i].idx); if (l) o[w[i].kind + w[i].id] = {l: l, from: w[i - 1]}; }
+    return o;
+  }
+
+  /* ----- karta ----- */
+  var map = null, Lt, Ls, Lc, fitted = false;
+  function initMap() {
+    var el = $('map');
+    if (!window.L) { el.style.display = 'none'; return; }
+    map = L.map(el);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
+    Lt = L.layerGroup().addTo(map); Ls = L.layerGroup().addTo(map); Lc = L.layerGroup().addTo(map);
+    map.setView([62.5, 16], 5);
+  }
+  function icon(txt, cls) { return L.divIcon({className: 'pin ' + (cls || ''), html: '<span>' + txt + '</span>', iconSize: [26, 26], iconAnchor: [13, 13]}); }
+  function jump(id) { var el = $(id); if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.style.outline = '2px solid #e88a00'; setTimeout(function () { el.style.outline = ''; }, 1500); } }
+  function drawMap() {
+    if (!map) return;
+    Lt.clearLayers(); Ls.clearLayers(); Lc.clearLayers();
+    var b = [];
+    if (T.length) {
+      segments().forEach(function (sg) { var ll = sg.map(function (p) { return [p.lat, p.lng]; }); L.polyline(ll, {color: '#d9480f', weight: 4, opacity: .85}).addTo(Lt); b = b.concat([ll[0], ll[ll.length - 1]]); });
+      var la = T.map(function (p) { return p.lat; }), lo = T.map(function (p) { return p.lng; });
+      b.push([Math.min.apply(null, la), Math.min.apply(null, lo)], [Math.max.apply(null, la), Math.max.apply(null, lo)]);
+    } else {
+      var w = wps().filter(function (p) { return p.lat != null; }).map(function (p) { return [p.lat, p.lng]; });
+      if (w.length > 1) L.polyline(w, {color: '#e88a00', weight: 3, dashArray: '6 8'}).addTo(Lt);
+    }
+    D.stops.forEach(function (s) {
+      var p = pos(s); if (!p) return;
+      var on = sst(s.id).inc;
+      L.marker([p.lat, p.lng], {icon: icon(s.n, on ? '' : 'off'), zIndexOffset: on ? 1000 : 0}).bindTooltip(s.n + '. ' + esc(title(s)) + ' · ' + clock(s.time)).on('click', function () { jump('w-' + s.id); }).addTo(Ls);
+      b.push([p.lat, p.lng]);
+    });
+    CANDS.forEach(function (c) {
+      var on = cst(c).inc;
+      L.marker([c.lat, c.lng], {icon: icon('+', 'cand' + (on ? ' on' : '')), zIndexOffset: on ? 900 : 0}).bindTooltip(esc(ctitle(c)) + ' · ' + clock(c.t) + ' (' + hm(c.dur) + ')').on('click', function () { jump('c-' + c.key); }).addTo(Lc);
+    });
+    if (!fitted && b.length) { map.fitBounds(b, {padding: [30, 30], maxZoom: 14}); fitted = true; }
+  }
+
+  /* ----- statistik och höjdprofil ----- */
+  function renderStats() {
+    var box = $('stats'), days = $('days'), pw = $('profwrap');
+    if (!T.length) { box.innerHTML = ''; days.innerHTML = ''; pw.hidden = true; return; }
+    var tot = CUM[CUM.length - 1], all = leg(0, T.length - 1), cards = [['Sträcka', km(tot)]];
+    if (HAS_T) {
+      cards.push(['Körtid', hm(all.mt)], ['Total tid', hm(T[T.length - 1].t - T[0].t)]);
+      if (all.mt > 0) cards.push(['Snittfart i rörelse', Math.round(tot / 1000 / (all.mt / 3600000)) + ' km/h']);
+      var sp = [];
+      for (var k = 1; k < T.length; k++) { var dt = (T[k].t - T[k - 1].t) / 1000; if (dt >= 2 && dt <= 120) sp.push((CUM[k] - CUM[k - 1]) / dt * 3.6); }
+      if (sp.length > 20) { sp.sort(function (a, b) { return a - b; }); cards.push(['Toppfart (ca)', Math.round(sp[Math.floor(sp.length * 0.98)]) + ' km/h']); }
+    }
+    var el = T.filter(function (p) { return p.ele != null; }).map(function (p) { return p.ele; });
+    if (el.length > 10) {
+      var gain = 0, ref = el[0];
+      el.forEach(function (e) { if (e - ref >= 5) { gain += e - ref; ref = e; } else if (ref - e >= 5) ref = e; });
+      cards.push(['Högsta punkt', Math.round(Math.max.apply(null, el)) + ' m ö.h.'], ['Lägsta punkt', Math.round(Math.min.apply(null, el)) + ' m ö.h.'], ['Total stigning', Math.round(gain) + ' m']);
+    }
+    var w = wps(); cards.push(['Waypoints', String(w.length)]);
+    box.innerHTML = cards.map(function (c) { return '<div class="stat"><b>' + c[1] + '</b><span>' + c[0] + '</span></div>'; }).join('');
+    var per = perDay();
+    days.innerHTML = per.length > 1 ? per.map(function (d) { return '<tr><td>' + d.name + '</td><td>' + km(d.d) + (d.mt != null ? ' · ' + hm(d.mt) + ' körtid' : '') + '</td></tr>'; }).join('') : '';
+    renderProfile(el.length > 10);
+  }
+  function perDay() {
+    if (!HAS_T) return [];
+    var o = [], cur = null;
+    for (var k = 0; k < T.length; k++) {
+      var dk = dayK(T[k].t);
+      if (!cur || cur.k !== dk) { cur = {k: dk, name: dayName(T[k].t), a: k, b: k}; o.push(cur); } else cur.b = k;
+    }
+    return o.map(function (d) { var l = leg(d.a, d.b); return {name: d.name, d: l.d, mt: l.mt}; });
+  }
+  function renderProfile(ok) {
+    var pw = $('profwrap'); pw.hidden = !ok; if (!ok) return;
+    var tot = CUM[CUM.length - 1] || 1, step = Math.max(1, Math.floor(T.length / 900)), pts = [], mn = Infinity, mx = -Infinity;
+    for (var k = 0; k < T.length; k += step) if (T[k].ele != null) { pts.push([CUM[k] / tot * 1000, T[k].ele]); mn = Math.min(mn, T[k].ele); mx = Math.max(mx, T[k].ele); }
+    var rng = Math.max(20, mx - mn), Y = function (e) { return 145 - (e - mn) / rng * 130; };
+    var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' ');
+    var marks = wps().filter(function (p) { return p.idx != null; }).map(function (p) { var x = (CUM[p.idx] / tot * 1000).toFixed(1); return '<line x1="' + x + '" x2="' + x + '" y1="0" y2="150" stroke="' + (p.kind === 'stop' ? '#e88a00' : '#4a7bd0') + '" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".8"/>'; }).join('');
+    $('prof').innerHTML = '<polygon points="0,150 ' + line + ' 1000,150" fill="#ffe2b8"/><polyline points="' + line + '" fill="none" stroke="#d9480f" stroke-width="2" vector-effect="non-scaling-stroke"/>' + marks;
+    $('proflbl').innerHTML = '<span>0 km · ' + Math.round(mn) + '–' + Math.round(mx) + ' m ö.h.</span><span>Lodräta streck = waypoints</span><span>' + km(tot) + '</span>';
+  }
+
+  /* ----- listor ----- */
+  function renderLists() {
+    var L1 = legsByKey(), h = '';
+    D.stops.forEach(function (s) {
+      var o = sst(s.id), m = M[s.id], c = choice(s), lg = L1['stop' + s.id], sub = '';
+      if (s.lat != null && m) {
+        sub = '<label><input type="radio" name="p-' + s.id + '" data-pos="' + s.id + '" value="phone"' + (c === 'phone' ? ' checked' : '') + '> Mobilens position</label>' +
+              '<label><input type="radio" name="p-' + s.id + '" data-pos="' + s.id + '" value="track"' + (c === 'track' ? ' checked' : '') + '> Spårets position (' + dist(m.dist) + ' bort)</label>' +
+              (m.how === 'tid' && m.dist > 2000 ? '<span class="warn">⚠️ Spåret var långt bort vid den tiden – kontrollera stoppets tid</span>' : '');
+      } else if (m) sub = '<span>📍 Position från spåret (matchad på ' + m.how + ')</span>';
+      else if (s.lat != null) sub = '<span>📍 Mobilens position' + (T.length ? ' – utanför spåret' : '') + '</span>';
+      else sub = '<span class="warn">⚠️ Ingen position</span>';
+      h += '<div class="wp' + (o.inc ? '' : ' off') + '" id="w-' + s.id + '"><label class="inc" title="Ta med"><input type="checkbox" data-inc="' + s.id + '"' + (o.inc ? ' checked' : '') + '><span class="n">' + s.n + '</span></label>' +
+        '<div class="main"><div class="top"><span class="tm">' + dayShort(s.time) + ' ' + clock(s.time) + '</span><input class="ti" data-title="' + s.id + '" value="' + esc(title(s)) + '"></div>' +
+        '<div class="sub">' + sub + '</div>' +
+        (lg && o.inc ? '<div class="leg">↳ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' körtid' : '') + ' från ' + esc(lg.from.title) + '</div>' : '') + '</div></div>';
+    });
+    $('wpList').innerHTML = h || '<p class="hint">Inga stopp i resan.</p>';
+    var ch = '';
+    CANDS.forEach(function (c) {
+      var o = cst(c), lg = L1['cand' + c.key];
+      ch += '<div class="wp cand' + (o.inc ? ' on' : ' off') + '" id="c-' + c.key + '"><label class="inc" title="Lägg till som waypoint"><input type="checkbox" data-cinc="' + c.key + '"' + (o.inc ? ' checked' : '') + '><span class="n">+</span></label>' +
+        '<div class="main"><div class="top"><span class="tm">' + dayShort(c.t) + ' ' + clock(c.t) + '–' + clock(c.end) + '</span><input class="ti" data-ctitle="' + c.key + '" value="' + esc(ctitle(c)) + '"></div>' +
+        '<div class="sub"><span>⏸ Stod still ' + hm(c.dur) + '</span><a href="https://www.google.com/maps/search/?api=1&query=' + c.lat.toFixed(6) + ',' + c.lng.toFixed(6) + '" target="_blank">Visa i Google Maps</a></div>' +
+        (lg && o.inc ? '<div class="leg">↳ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' körtid' : '') + ' från ' + esc(lg.from.title) + '</div>' : '') + '</div></div>';
+    });
+    $('candList').innerHTML = !T.length ? '<p class="hint">Läs in ett GPX-spår för att hitta platser där du stod still utan att trycka STOPP.</p>'
+      : !HAS_T ? '<p class="hint">Spåret saknar tidsstämplar, så glömda stopp kan inte hittas.</p>'
+      : (ch || '<p class="hint">Inga andra stillastående perioder hittades. Prova en kortare minsta tid.</p>');
+    document.querySelectorAll('main .stop[data-id]').forEach(function (el) { el.classList.toggle('off', !sst(el.dataset.id).inc); });
+  }
+  var busy = false;
+  function renderAll() {
+    if (busy) return; busy = true;
+    try { doRender(); } finally { busy = false; }
+  }
+  function doRender() {
+    $('trkHint').innerHTML = T.length ? (HAS_T ? '✓ Spåret är inläst och stoppen är matchade på klockslag.' : '⚠️ Spåret saknar tider – stoppen kopplas till närmaste punkt på vägen.') + ' <button class="btn" id="clr">Rensa spår</button>' : '';
+    $('drop').hidden = !!T.length;
+    renderStats(); renderLists(); drawMap();
+  }
+
+  /* ----- export ----- */
+  function xml(s) { return esc(s); }
+  function fname(ext) { return (D.trip.name || 'resa').replace(/[^\wåäöÅÄÖ .-]/g, '').trim().replace(/\s+/g, '-') + ext; }
+  function download(text, name, type) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: type})); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
+  }
+  function descOf(p) { return [p.note, (p.tags || []).join(', '), p.address].filter(Boolean).join('\n'); }
+  function exportGPX() {
+    var w = wps().filter(function (p) { return p.lat != null; }), o = ['<?xml version="1.0" encoding="UTF-8"?>', '<gpx version="1.1" creator="Färdminne" xmlns="http://www.topografix.com/GPX/1/1">', '  <metadata><name>' + xml(D.trip.name) + '</name></metadata>'];
+    w.forEach(function (p, i) {
+      var d = descOf(p);
+      o.push('  <wpt lat="' + p.lat.toFixed(6) + '" lon="' + p.lng.toFixed(6) + '">' + (p.ele != null ? '<ele>' + p.ele.toFixed(1) + '</ele>' : '') + '<time>' + new Date(p.t).toISOString() + '</time><name>' + xml((i + 1) + '. ' + p.title) + '</name>' + (d ? '<desc>' + xml(d) + '</desc>' : '') + '<type>' + (p.kind === 'stop' ? 'Färdminne' : 'Från spåret') + '</type></wpt>');
+    });
+    if (T.length) {
+      o.push('  <trk><name>' + xml(D.trip.name) + '</name>');
+      segments().forEach(function (sg) {
+        o.push('    <trkseg>');
+        sg.forEach(function (p) { o.push('      <trkpt lat="' + p.lat.toFixed(6) + '" lon="' + p.lng.toFixed(6) + '">' + (p.ele != null ? '<ele>' + p.ele.toFixed(1) + '</ele>' : '') + (p.t != null ? '<time>' + new Date(p.t).toISOString() + '</time>' : '') + '</trkpt>'); });
+        o.push('    </trkseg>');
+      });
+      o.push('  </trk>');
+    }
+    o.push('</gpx>');
+    download(o.join('\n'), fname('-med-waypoints.gpx'), 'application/gpx+xml');
+  }
+  function exportKML() {
+    var w = wps().filter(function (p) { return p.lat != null; });
+    var o = ['<?xml version="1.0" encoding="UTF-8"?>', '<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + xml(D.trip.name) + '</name>',
+      '<Style id="rutt"><LineStyle><color>ff0f48d9</color><width>5</width></LineStyle></Style>'];
+    w.forEach(function (p, i) { o.push('<Placemark><name>' + xml((i + 1) + '. ' + p.title) + '</name><description>' + xml(descOf(p)) + '</description><TimeStamp><when>' + new Date(p.t).toISOString() + '</when></TimeStamp><Point><coordinates>' + p.lng.toFixed(6) + ',' + p.lat.toFixed(6) + ',0</coordinates></Point></Placemark>'); });
+    var segs = T.length ? segments() : [w];
+    segs.forEach(function (sg, i) {
+      if (sg.length < 2) return;
+      o.push('<Placemark><name>Rutt' + (segs.length > 1 ? ' ' + (i + 1) : '') + '</name><styleUrl>#rutt</styleUrl><LineString><tessellate>1</tessellate><altitudeMode>clampToGround</altitudeMode><coordinates>' + sg.map(function (p) { return p.lng.toFixed(6) + ',' + p.lat.toFixed(6) + ',0'; }).join(' ') + '</coordinates></LineString></Placemark>');
+    });
+    o.push('</Document></kml>');
+    download(o.join('\n'), fname('.kml'), 'application/vnd.google-earth.kml+xml');
+  }
+  function legsText() {
+    var w = wps(), o = [D.trip.name.toUpperCase() + ' – sträckor', ''];
+    if (T.length) {
+      var all = leg(0, T.length - 1);
+      o.push('Totalt: ' + km(CUM[CUM.length - 1]) + (all.mt != null ? ' · körtid ' + hm(all.mt) : ''));
+      perDay().forEach(function (d) { o.push('  ' + d.name + ': ' + km(d.d) + (d.mt != null ? ' · ' + hm(d.mt) : '')); });
+      o.push('');
+    }
+    var day = '';
+    w.forEach(function (p, i) {
+      if (dayK(p.t) !== day) { day = dayK(p.t); o.push('== ' + dayName(p.t) + ' =='); }
+      if (i) { var l = leg(w[i - 1].idx, p.idx); if (l) o.push('     ↓ ' + km(l.d) + (l.mt != null ? ' · ' + hm(l.mt) + ' körtid' : '')); }
+      o.push((i + 1) + '. ' + clock(p.t) + '  ' + p.title);
+    });
+    return o.join('\n');
+  }
+
+  /* ----- händelser ----- */
+  var panel = $('trk');
+  $('gpxIn').addEventListener('change', function (e) { loadFiles(e.target.files); e.target.value = ''; });
+  $('drop').addEventListener('click', function () { $('gpxIn').click(); });
+  document.addEventListener('dragover', function (e) { e.preventDefault(); document.body.classList.add('drag'); });
+  document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+  document.addEventListener('drop', function (e) { e.preventDefault(); document.body.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files.length) { loadFiles(e.dataTransfer.files); $('trk').scrollIntoView({behavior: 'smooth'}); } });
+  panel.addEventListener('change', function (e) {
+    var t = e.target, d = t.dataset;
+    if (d.inc) { sst(d.inc).inc = t.checked; }
+    else if (d.cinc) { ST.cands[d.cinc] = ST.cands[d.cinc] || {}; ST.cands[d.cinc].inc = t.checked; }
+    else if (d.pos) { sst(d.pos).pos = t.value; }
+    else if (d.title !== undefined || d.ctitle !== undefined) { save(); setTimeout(renderAll, 0); return; }
+    else if (t.id === 'thr') { ST.thr = Math.max(1, parseInt(t.value, 10) || 10); findCands(); geocodeCands(); }
+    else return;
+    save(); renderAll();
+  });
+  panel.addEventListener('input', function (e) {
+    var d = e.target.dataset;
+    if (d.title) { sst(d.title).title = e.target.value; save(); }
+    if (d.ctitle) { ST.cands[d.ctitle] = ST.cands[d.ctitle] || {inc: false}; ST.cands[d.ctitle].title = e.target.value; save(); }
+  });
+  panel.addEventListener('click', function (e) {
+    var id = e.target.id;
+    if (id === 'clr') clearTrack();
+    if (id === 'exGpx') exportGPX();
+    if (id === 'exKml') exportKML();
+    if (id === 'exTxt') download(legsText(), fname('-stracker.txt'), 'text/plain');
+    if (id === 'cpTxt') { var tx = legsText(); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { toast('✓ Kopierat'); }, function () { download(tx, fname('-stracker.txt'), 'text/plain'); }); }
+    if (id === 'resetSel' && confirm('Återställa alla val och rubriker i rapporten?')) { ST = {stops: {}, cands: {}, thr: ST.thr}; save(); renderAll(); }
+  });
+  $('thr').value = ST.thr;
+  initMap();
+  renderAll();
+})();
+</script>
+
+<script>
+'use strict';
+/* ---------- Hjälpfunktioner ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad = n => String(n).padStart(2, '0');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fmtTime = ms => new Date(ms).toLocaleTimeString('sv-SE', {hour:'2-digit', minute:'2-digit'});
+const fmtDay = ms => cap(new Date(ms).toLocaleDateString('sv-SE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}));
+const fmtShort = ms => new Date(ms).toLocaleDateString('sv-SE', {day:'numeric', month:'short', year:'numeric'});
+const dayKey = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
+const fmtDur = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`; };
+const fmtGap = ms => { const min = Math.round(ms/60000); if (min < 60) return `+${min} min`; const h = Math.floor(min/60), m = min%60; return `+${h} h${m ? ' ' + m + ' min' : ''}`; };
+const fmtBytes = b => b == null ? '?' : b > 1e9 ? (b/1e9).toFixed(1) + ' GB' : b > 1e6 ? (b/1e6).toFixed(1) + ' MB' : Math.round(b/1e3) + ' kB';
+const toLocalInput = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const parseLocalInput = v => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || ''); return m ? new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5]).getTime() : null; };
+const mapsLink = s => `https://www.google.com/maps/search/?api=1&query=${s.lat.toFixed(6)},${s.lng.toFixed(6)}`;
+const vibrate = () => { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} };
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let toastT;
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+
+const TAGS = [['fika','☕','Fika'],['mat','🍔','Mat'],['utsikt','📸','Utsikt'],['hojdpunkt','⭐','Höjdpunkt'],['vag','🛣️','Bra väg'],['tank','⛽','Tank'],['paus','⏸️','Paus'],['mote','👋','Möte'],['problem','🔧','Problem'],['natt','🏕️','Övernattning']];
+const TAG = Object.fromEntries(TAGS.map(([k, e, l]) => [k, {e, l}]));
+const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+
+/* ---------- Lokal databas (IndexedDB) ---------- */
+const DB = {
+  _p: null,
+  open() {
+    if (!this._p) this._p = new Promise((res, rej) => {
+      const r = indexedDB.open('fardminne', 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        d.createObjectStore('trips', {keyPath:'id'});
+        d.createObjectStore('stops', {keyPath:'id'});
+        d.createObjectStore('media', {keyPath:'id'});
+        d.createObjectStore('meta', {keyPath:'k'});
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return this._p;
+  },
+  async run(store, mode, fn) {
+    const d = await this.open();
+    return new Promise((res, rej) => {
+      const t = d.transaction(store, mode);
+      const r = fn(t.objectStore(store));
+      let val;
+      if (r) r.onsuccess = () => { val = r.result; };
+      t.oncomplete = () => res(val);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error || new Error('Avbruten'));
+    });
+  },
+  get(s, k) { return this.run(s, 'readonly', st => st.get(k)); },
+  all(s) { return this.run(s, 'readonly', st => st.getAll()); },
+  put(s, v) { return this.run(s, 'readwrite', st => st.put(v)); },
+  del(s, k) { return this.run(s, 'readwrite', st => st.delete(k)); },
+  async meta(k, v) { if (v === undefined) { const r = await this.get('meta', k); return r ? r.v : undefined; } return this.put('meta', {k, v}); }
+};
+
+const urlCache = new Map();
+async function mediaURL(id) {
+  if (urlCache.has(id)) return urlCache.get(id);
+  const m = await DB.get('media', id);
+  if (!m) return '';
+  const u = URL.createObjectURL(new Blob([m.buf], {type: m.type}));
+  urlCache.set(id, u);
+  return u;
+}
+async function mediaBlob(id) { const m = await DB.get('media', id); return m ? new Blob([m.buf], {type: m.type}) : null; }
+async function saveMedia(blob) { const id = uid(); await DB.put('media', {id, type: blob.type || 'application/octet-stream', buf: await blob.arrayBuffer()}); return id; }
+async function delMedia(id) { if (!id) return; await DB.del('media', id); const u = urlCache.get(id); if (u) { URL.revokeObjectURL(u); urlCache.delete(id); } }
+function hydrate(root) { root.querySelectorAll('[data-media]').forEach(async el => { const u = await mediaURL(el.dataset.media); if (u) el.src = u; }); }
+
+/* ---------- Tillstånd ---------- */
+const S = { trips: new Map(), stops: new Map(), active: null, view: 'ride', showMap: true, lastBackup: 0, installDismissed: false, pendingTarget: null, installEvt: null };
+let edId = null;
+
+function tripStops(tripId = S.active) { return [...S.stops.values()].filter(s => s.tripId === tripId).sort((a, b) => a.time - b.time); }
+function stopTitle(s, n) { return s.title || (s.tags[0] ? TAG[s.tags[0]].l : '') || ('Stopp ' + n); }
+
+async function newTrip(name) {
+  const t = {id: uid(), name: name || ('Resa ' + fmtShort(Date.now())), created: Date.now()};
+  S.trips.set(t.id, t); await DB.put('trips', t); await setActive(t.id); return t;
+}
+async function setActive(id) { S.active = id; await DB.meta('active', id); }
+async function ensureTrip() { if (S.active && S.trips.has(S.active)) return S.trips.get(S.active); return newTrip(); }
+
+function makeStop(tripId, time = Date.now()) {
+  return {id: uid(), tripId, time, lat: null, lng: null, acc: null, title: '', titleEdited: false, address: '', addr: 'none', note: '', tags: [], photos: [], audio: [], created: Date.now(), updated: Date.now()};
+}
+async function addStop(s) { S.stops.set(s.id, s); await DB.put('stops', s); }
+
+const saveTimers = {};
+function updateStop(id, fn, delay = 0) {
+  const s = S.stops.get(id); if (!s) return;
+  fn(s); s.updated = Date.now();
+  clearTimeout(saveTimers[id]);
+  if (delay) saveTimers[id] = setTimeout(() => persistStop(id), delay); else persistStop(id);
+}
+async function persistStop(id) {
+  delete saveTimers[id];
+  const s = S.stops.get(id); if (!s) return;
+  try { await DB.put('stops', s); if (id === edId) { const el = $('#edSaved'); el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1200); } }
+  catch (e) { toast('⚠️ Kunde inte spara: ' + e.message, 5000); }
+}
+function flushSaves() { Object.keys(saveTimers).forEach(id => { clearTimeout(saveTimers[id]); persistStop(id); }); }
+async function deleteStop(id) {
+  const s = S.stops.get(id); if (!s) return;
+  for (const p of s.photos) { await delMedia(p.id); await delMedia(p.thumb); }
+  for (const a of s.audio) await delMedia(a.id);
+  S.stops.delete(id); await DB.del('stops', id);
+}
+
+/* ---------- GPS och adress ---------- */
+function getPos() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej({code: 0, message: 'GPS saknas'});
+    navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 20000, maximumAge: 3000});
+  });
+}
+function geoErr(e) {
+  return ({1: '⚠️ Platsåtkomst nekad – tillåt plats för appen i telefonens inställningar', 2: '⚠️ Positionen är inte tillgänglig just nu', 3: '⚠️ GPS:en tog för lång tid – försök igen'})[e && e.code] || '⚠️ Kunde inte hämta position';
+}
+async function locateStop(id) {
+  try {
+    const p = await getPos();
+    updateStop(id, s => { s.lat = p.coords.latitude; s.lng = p.coords.longitude; s.acc = p.coords.accuracy; s.addr = 'pending'; });
+  } catch (e) {
+    updateStop(id, s => { s.addr = s.lat != null ? (s.address ? 'ok' : 'pending') : 'nogps'; });
+    toast(geoErr(e), 4500);
+  }
+  onStopChanged(id);
+  processGeo();
+}
+function shortPlace(j) {
+  const a = j.address || {};
+  const name = j.name || a.tourism || a.amenity || a.shop || a.leisure || a.historic || a.natural;
+  const loc = a.village || a.town || a.city || a.hamlet || a.suburb || a.municipality || a.county;
+  const parts = [];
+  if (name && name !== a.road) parts.push(name); else if (a.road) parts.push(a.road);
+  if (loc && !parts.includes(loc)) parts.push(loc);
+  return parts.join(', ') || (j.display_name || '').split(',').slice(0, 2).join(',');
+}
+let geoBusy = false;
+async function processGeo() {
+  if (geoBusy || !navigator.onLine) return;
+  geoBusy = true;
+  try {
+    for (const s of [...S.stops.values()]) {
+      if (s.addr !== 'pending' || s.lat == null) continue;
+      let j;
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${s.lat}&lon=${s.lng}&zoom=18&addressdetails=1&accept-language=sv`);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        j = await r.json();
+      } catch (e) { break; } // nätfel: försök igen senare
+      updateStop(s.id, x => {
+        if (j.error) { x.addr = 'fail'; return; }
+        x.address = j.display_name || ''; x.addr = 'ok';
+        if (!x.titleEdited) x.title = shortPlace(j);
+      });
+      onStopChanged(s.id);
+      await sleep(1100); // OpenStreetMaps gräns: max 1 fråga per sekund
+    }
+  } finally { geoBusy = false; renderHeader(); }
+}
+
+/* ---------- Karta (Leaflet, laddas bara när den behövs) ---------- */
+let leafletP = null;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  if (leafletP) return leafletP;
+  leafletP = new Promise((res, rej) => {
+    if (!document.querySelector('link[data-leaflet]')) { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = LEAFLET_CSS; c.dataset.leaflet = 1; document.head.appendChild(c); }
+    const sc = document.createElement('script'); sc.src = LEAFLET_JS;
+    sc.onload = () => window.L ? res(window.L) : rej(new Error('Ingen karta'));
+    sc.onerror = () => { leafletP = null; sc.remove(); rej(new Error('Kartan kunde inte laddas')); };
+    document.head.appendChild(sc);
+  });
+  return leafletP;
+}
+const tiles = L => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'});
+const pinIcon = (L, n) => L.divIcon({className: 'pin', html: `<span>${n}</span>`, iconSize: [28, 28], iconAnchor: [14, 14]});
+
+let tlMap = null, tlLayer = null, tlSig = '';
+async function renderTlMap(list) {
+  const wrap = $('#tlMapWrap'), msg = $('#tlMapMsg');
+  $('#tlMapToggle').textContent = S.showMap ? '🗺 Dölj' : '🗺 Karta';
+  if (!S.showMap || !list.length) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  const pts = list.map((s, i) => ({s, n: i + 1})).filter(p => p.s.lat != null);
+  try {
+    const L = await loadLeaflet();
+    $('#tlMap').hidden = false; msg.hidden = true;
+    if (!tlMap) { tlMap = L.map('tlMap'); tiles(L).addTo(tlMap); tlLayer = L.layerGroup().addTo(tlMap); tlMap.setView([62.5, 16], 4); }
+    tlLayer.clearLayers();
+    if (pts.length > 1) L.polyline(pts.map(p => [p.s.lat, p.s.lng]), {color: '#ffa21f', weight: 3, opacity: .8, dashArray: '6 8'}).addTo(tlLayer);
+    pts.forEach(p => {
+      L.marker([p.s.lat, p.s.lng], {icon: pinIcon(L, p.n)})
+        .bindTooltip(`${p.n}. ${esc(stopTitle(p.s, p.n))} · ${fmtTime(p.s.time)}`)
+        .on('click', () => { const el = document.querySelector(`#tlList [data-id="${p.s.id}"]`); if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); } })
+        .addTo(tlLayer);
+    });
+    setTimeout(() => tlMap.invalidateSize(), 60);
+    const sig = S.active + '|' + pts.map(p => p.s.lat.toFixed(4) + ',' + p.s.lng.toFixed(4)).join(';');
+    if (sig !== tlSig && pts.length) { tlSig = sig; setTimeout(() => tlMap.fitBounds(L.latLngBounds(pts.map(p => [p.s.lat, p.s.lng])), {padding: [30, 30], maxZoom: 14}), 80); }
+    if (!pts.length) { msg.hidden = false; msg.textContent = 'Inga stopp med position ännu.'; }
+  } catch (e) {
+    $('#tlMap').hidden = true; msg.hidden = false;
+    msg.textContent = '📴 Kartan kräver internet. Den visas när du har täckning igen.';
+  }
+}
+
+/* ---------- Överlägg med bakåtknapp (Android) ---------- */
+const ovStack = [];
+function openOv(el) { el.hidden = false; ovStack.push(el); history.pushState({ov: ovStack.length}, ''); }
+function closeOv() { if (ovStack.length) history.back(); }
+window.addEventListener('popstate', () => {
+  const el = ovStack.pop(); if (!el) return;
+  el.hidden = true;
+  if (el.id === 'editor') { if (R.rec) stopRec(); flushSaves(); edId = null; refresh(); }
+});
+
+/* ---------- Snabbstopp ---------- */
+let stopBusy = false;
+async function quickStop() {
+  vibrate();
+  const t = await ensureTrip();
+  const s = makeStop(t.id); s.addr = 'locating';
+  await addStop(s);
+  requestPersist();
+  toast('✓ Stopp sparat ' + fmtTime(s.time));
+  locateStop(s.id);
+  refresh();
+  return s.id;
+}
+function quickThenEdit() { return quickStop().then(id => { openEditor(id); return id; }); }
+
+/* ---------- Bilder ---------- */
+function loadImg(url) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Bildformatet kunde inte läsas')); i.src = url; }); }
+function toJpeg(img, max, q) {
+  let w = img.naturalWidth, h = img.naturalHeight; const sc = Math.min(1, max / Math.max(w, h));
+  w = Math.round(w * sc); h = Math.round(h * sc);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(img, 0, 0, w, h);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Kunde inte komprimera')), 'image/jpeg', q));
+}
+async function onPhotoFiles(input) {
+  const files = [...input.files]; input.value = '';
+  const id = S.pendingTarget ? await S.pendingTarget : edId; S.pendingTarget = null;
+  if (!id || !files.length) return;
+  toast('Sparar bild…');
+  let ok = 0;
+  for (const f of files) {
+    try {
+      const url = URL.createObjectURL(f); const img = await loadImg(url);
+      const full = await toJpeg(img, 1800, .82), thumb = await toJpeg(img, 360, .7);
+      URL.revokeObjectURL(url);
+      const fid = await saveMedia(full), tid = await saveMedia(thumb);
+      updateStop(id, s => s.photos.push({id: fid, thumb: tid})); ok++;
+    } catch (e) { toast('⚠️ ' + e.message, 4000); }
+  }
+  onStopChanged(id);
+  if (ok) toast(ok > 1 ? `✓ ${ok} bilder sparade` : '✓ Bild sparad');
+}
+
+/* ---------- Röstmemon ---------- */
+const R = {rec: null, stream: null, chunks: [], start: 0, timer: null, target: null};
+async function startRec(targetPromise) {
+  if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Röstinspelning stöds inte i den här webbläsaren', 4000); return false; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch (e) { toast('⚠️ Mikrofonen nekades – tillåt mikrofon för appen', 4500); return false; }
+  const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/aac'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+  let rec; try { rec = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined); } catch (e) { rec = new MediaRecorder(stream); }
+  Object.assign(R, {rec, stream, chunks: [], start: Date.now(), target: targetPromise});
+  rec.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); };
+  rec.onstop = finishRec;
+  rec.start(1000);
+  R.timer = setInterval(updRecUI, 500); updRecUI(); vibrate();
+  return true;
+}
+function stopRec() { if (R.rec && R.rec.state !== 'inactive') R.rec.stop(); }
+async function finishRec() {
+  clearInterval(R.timer);
+  const dur = (Date.now() - R.start) / 1000, type = (R.rec.mimeType || 'audio/mp4');
+  R.stream.getTracks().forEach(t => t.stop());
+  const blob = new Blob(R.chunks, {type}), target = R.target;
+  Object.assign(R, {rec: null, stream: null, chunks: [], target: null}); updRecUI();
+  const id = await target;
+  if (!id || !blob.size) { toast('Inget ljud spelades in'); return; }
+  const mid = await saveMedia(blob);
+  updateStop(id, s => s.audio.push({id: mid, type, dur: Math.round(dur)}));
+  onStopChanged(id); vibrate();
+  toast('✓ Röstmemo sparat (' + fmtDur(dur) + ')');
+}
+function updRecUI() {
+  const on = !!R.rec, t = on ? fmtDur((Date.now() - R.start) / 1000) : '';
+  const e = $('#edRec'), q = $('#qVoice');
+  e.classList.toggle('on', on); q.classList.toggle('on', on);
+  e.textContent = on ? '⏹ Stoppa inspelning  ' + t : '🎙 Spela in röstmemo';
+  q.textContent = on ? '⏹ Stoppa  ' + t : '🎙 Stopp + röst';
+  if (on && Date.now() - R.start > 5 * 60 * 1000) stopRec(); // max 5 minuter
+}
+
+/* ---------- Redigera stopp ---------- */
+function openEditor(id) {
+  edId = id; renderEditor();
+  if ($('#editor').hidden) openOv($('#editor'));
+  $('#edBody').scrollTop = 0;
+}
+function renderEditor() {
+  const s = S.stops.get(edId); if (!s) return;
+  const n = tripStops(s.tripId).indexOf(s) + 1;
+  $('#edTitle').textContent = `Stopp ${n} · ${fmtTime(s.time)}`;
+  const act = document.activeElement;
+  if (act !== $('#edPlace')) $('#edPlace').value = s.title;
+  if (act !== $('#edNote')) $('#edNote').value = s.note;
+  if (act !== $('#edTime')) $('#edTime').value = toLocalInput(s.time);
+  renderEdLoc(s);
+  $('#edTags').innerHTML = TAGS.map(([k, e, l]) => `<button class="chip${s.tags.includes(k) ? ' on' : ''}" data-tag="${k}">${e} ${l}</button>`).join('');
+  $('#edPhotos').innerHTML = s.photos.map(p => `<div class="th"><img data-media="${p.thumb}" data-full="${p.id}" alt=""><button class="xbtn" data-delphoto="${p.id}" aria-label="Ta bort">✕</button></div>`).join('');
+  $('#edAudio').innerHTML = s.audio.map((a, i) => `<div class="au"><audio controls preload="metadata" data-media="${a.id}"></audio><span class="d">${fmtDur(a.dur)}</span><button class="xbtn" data-delaudio="${a.id}" aria-label="Ta bort">✕</button></div>`).join('');
+  hydrate($('#editor'));
+  updRecUI();
+}
+function renderEdLoc(s) {
+  const st = {none: '📍 Ingen plats sparad', locating: '⏳ Hämtar GPS-position…', pending: navigator.onLine ? '⏳ Hämtar adress…' : '📴 Adressen hämtas automatiskt när du har täckning', nogps: '⚠️ Kunde inte få GPS-position', fail: 'Ingen adress hittades för platsen'}[s.addr] || '';
+  $('#edAddr').innerHTML = (s.address ? `<div class="addr">${esc(s.address)}</div>` : '') + (st ? `<div class="status">${st}</div>` : '');
+  $('#edCoords').innerHTML = s.lat != null ? `${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}${s.acc ? ' · ±' + Math.round(s.acc) + ' m' : ''} · <a href="${mapsLink(s)}" target="_blank" rel="noopener">Öppna i Kartor</a>` : '';
+}
+function onStopChanged(id) {
+  if (edId === id && !$('#editor').hidden) renderEditor();
+  refresh();
+}
+
+/* ---------- Kartväljare ---------- */
+let pkMap = null;
+async function openPicker() {
+  const s = S.stops.get(edId); if (!s) return;
+  openOv($('#picker')); $('#pkResults').innerHTML = ''; $('#pkQ').value = '';
+  try {
+    const L = await loadLeaflet();
+    if (!pkMap) { pkMap = L.map('pkMap'); tiles(L).addTo(pkMap); pkMap.on('click', e => pkMap.panTo(e.latlng)); }
+    let c = s.lat != null ? [s.lat, s.lng] : null, z = 15;
+    if (!c) { const prev = tripStops(s.tripId).filter(x => x.lat != null).pop(); c = prev ? [prev.lat, prev.lng] : [62.5, 16]; z = prev ? 12 : 5; }
+    pkMap.setView(c, z);
+    setTimeout(() => pkMap.invalidateSize(), 80);
+  } catch (e) {
+    $('#pkResults').innerHTML = '<div class="msg">📴 Kartan kräver internet. Använd "Nuvarande position" i stället, eller välj plats senare.</div>';
+  }
+}
+async function pickerSearch() {
+  const q = $('#pkQ').value.trim(); if (!q) return;
+  $('#pkQ').blur();
+  $('#pkResults').innerHTML = '<div class="msg">Söker…</div>';
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=6&accept-language=sv`);
+    const j = await r.json();
+    $('#pkResults').innerHTML = j.length ? j.map(x => `<button data-lat="${x.lat}" data-lon="${x.lon}">${esc(x.display_name)}</button>`).join('') : '<div class="msg">Inga träffar.</div>';
+  } catch (e) { $('#pkResults').innerHTML = '<div class="msg">Sökningen kräver internet.</div>'; }
+}
+
+/* ---------- Rendering av vyer ---------- */
+function renderHeader() {
+  const t = S.trips.get(S.active);
+  $('#tripName').textContent = t ? t.name : 'Ingen resa – tryck STOPP';
+  const pend = [...S.stops.values()].filter(s => s.addr === 'pending').length;
+  const p = $('#netPill');
+  if (!navigator.onLine) { p.hidden = false; p.className = 'pill warn'; p.textContent = '📴 Offline' + (pend ? ` · ${pend} adr. väntar` : ''); }
+  else if (pend) { p.hidden = false; p.className = 'pill'; p.textContent = `⏳ ${pend} adress${pend > 1 ? 'er' : ''}`; }
+  else p.hidden = true;
+}
+function refresh() {
+  renderHeader();
+  ({ride: renderRide, tl: renderTimeline, ex: renderExport, trips: renderTrips})[S.view]();
+}
+function show(view) {
+  S.view = view;
+  document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + view);
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  $('#main').scrollTop = 0;
+  refresh();
+}
+
+function renderRide() {
+  const b = [];
+  if (!isStandalone() && !S.installDismissed) {
+    b.push(`<div class="banner"><div class="t"><b>Installera appen</b><br>${isIOS() ? 'Tryck på <b>Dela</b> ⬆︎ i Safari och välj <b>Lägg till på hemskärmen</b>. Då sparas dina stopp säkrare.' : 'Tryck på <b>⋮</b> i Chrome och välj <b>Installera app</b>. Då sparas dina stopp säkrare.'}${S.installEvt ? '<br><button class="btn sm accent" id="doInstall">Installera nu</button>' : ''}</div><button class="x" data-dismiss="install">✕</button></div>`);
+  }
+  const unsaved = [...S.stops.values()].filter(s => s.updated > S.lastBackup).length;
+  if (unsaved && Date.now() - S.lastBackup > 3 * 864e5) {
+    b.push(`<div class="banner"><div class="t"><b>💾 Dags för backup</b><br>${unsaved} stopp är inte säkerhetskopierade.<br><button class="btn sm" data-goto="trips">Gör backup</button></div></div>`);
+  }
+  $('#banners').innerHTML = b.join('');
+  const list = tripStops();
+  $('#recent').innerHTML = list.length ? list.slice(-4).reverse().map(s => {
+    const n = list.indexOf(s) + 1;
+    const ic = [s.photos.length ? '📷' + s.photos.length : '', s.audio.length ? '🎙' + s.audio.length : '', s.note ? '📝' : ''].filter(Boolean).join(' ');
+    const sub = s.addr === 'locating' ? '⏳ Hämtar position…' : s.addr === 'pending' ? '⏳ Adress väntar' : s.tags.map(k => TAG[k].e).join(' ');
+    return `<div class="ri" data-id="${s.id}"><div class="tm">${fmtTime(s.time)}</div><div class="tt"><div><b>${esc(stopTitle(s, n))}</b></div><div class="muted sm">${esc(sub)}</div></div><div class="ic">${ic}</div></div>`;
+  }).join('') : '<div class="empty">Inga stopp ännu.<br>Tryck på <b style="display:inline;color:var(--accent)">STOPP</b> när du stannar någonstans.</div>';
+}
+
+function renderTimeline() {
+  const t = S.trips.get(S.active), list = tripStops();
+  if (!t || !list.length) {
+    $('#tlStats').textContent = t ? '0 stopp' : '';
+    $('#tlList').innerHTML = `<div class="empty"><b>${t ? 'Inga stopp än' : 'Ingen resa ännu'}</b>Tryck STOPP under Kör när du stannar, eller lägg till ett stopp i efterhand med ＋ Stopp.</div>`;
+    renderTlMap(list); return;
+  }
+  const days = new Set(list.map(s => dayKey(s.time))).size;
+  const ph = list.reduce((a, s) => a + s.photos.length, 0), au = list.reduce((a, s) => a + s.audio.length, 0);
+  $('#tlStats').innerHTML = `<b style="color:var(--text)">${list.length} stopp</b> · ${days} dag${days > 1 ? 'ar' : ''}<br>${ph} bild${ph === 1 ? '' : 'er'} · ${au} röstmemo${au === 1 ? '' : 'n'}`;
+  let day = '', h = '';
+  list.forEach((s, i) => {
+    const dk = dayKey(s.time);
+    if (dk !== day) { day = dk; h += `<div class="day">${fmtDay(s.time)}</div>`; }
+    const prev = list[i - 1], gap = prev && dayKey(prev.time) === dk ? fmtGap(s.time - prev.time) : '';
+    const status = s.addr === 'locating' ? '⏳ Hämtar position…' : s.addr === 'pending' ? '⏳ Adress hämtas när du har täckning' : s.addr === 'nogps' ? '⚠️ Ingen position – tryck för att välja' : s.addr === 'none' ? '📍 Ingen plats' : '';
+    h += `<article class="card stop" data-id="${s.id}">
+      <div class="st-num">${i + 1}</div>
+      <div class="st-body">
+        <div class="st-top"><span class="st-time">${fmtTime(s.time)}</span>${gap ? `<span class="st-gap">${gap}</span>` : ''}</div>
+        <div class="st-title">${esc(stopTitle(s, i + 1))}</div>
+        <div class="st-addr">${esc(s.address && s.address !== s.title ? s.address : status)}</div>
+        ${s.tags.length ? `<div class="st-tags">${s.tags.map(k => `<span class="tg">${TAG[k].e} ${TAG[k].l}</span>`).join('')}</div>` : ''}
+        ${s.note ? `<div class="st-note">${esc(s.note)}</div>` : ''}
+        ${s.photos.length ? `<div class="st-thumbs">${s.photos.map(p => `<img data-media="${p.thumb}" data-full="${p.id}" alt="">`).join('')}</div>` : ''}
+        ${s.audio.length ? `<div class="st-meta">🎙 ${s.audio.length} röstmemo · ${s.audio.map(a => fmtDur(a.dur)).join(', ')}</div>` : ''}
+      </div></article>`;
+  });
+  $('#tlList').innerHTML = h;
+  hydrate($('#tlList'));
+  renderTlMap(list);
+}
+
+function renderTrips() {
+  const trips = [...S.trips.values()].sort((a, b) => b.created - a.created);
+  $('#tripList').innerHTML = trips.length ? trips.map(t => {
+    const l = tripStops(t.id);
+    const range = l.length ? (dayKey(l[0].time) === dayKey(l[l.length - 1].time) ? fmtShort(l[0].time) : fmtShort(l[0].time) + ' – ' + fmtShort(l[l.length - 1].time)) : 'Inga stopp';
+    const on = t.id === S.active;
+    return `<div class="card trip${on ? ' on' : ''}"><div><span class="nm">${esc(t.name)}</span>${on ? '<span class="badge">AKTIV</span>' : ''}</div>
+      <div class="muted sm">${range} · ${l.length} stopp</div>
+      <div class="row">${on ? '' : `<button class="btn sm accent" data-act="use" data-t="${t.id}">Välj</button>`}<button class="btn sm" data-act="ren" data-t="${t.id}">Byt namn</button><button class="btn sm danger" data-act="del" data-t="${t.id}">Radera</button></div></div>`;
+  }).join('') : '<div class="empty">Inga resor ännu.</div>';
+  $('#backupInfo').innerHTML = S.lastBackup ? `Senaste backup: <b>${fmtShort(S.lastBackup)} ${fmtTime(S.lastBackup)}</b>` : '<b style="color:var(--accent)">Ingen backup gjord ännu.</b>';
+  $('#installInfo').innerHTML = isStandalone() ? '✅ Appen körs installerad. Använd alltid ikonen på hemskärmen – en installerad app har sin egen lagring, skild från webbläsaren.'
+    : (isIOS() ? 'iPhone: öppna sidan i <b>Safari</b> → <b>Dela</b> ⬆︎ → <b>Lägg till på hemskärmen</b>. Använd sedan bara ikonen, eftersom den har egen lagring.' : 'Android: i <b>Chrome</b> → <b>⋮</b> → <b>Installera app</b> eller <b>Lägg till på startskärmen</b>. Använd sedan ikonen.');
+  renderStorage();
+}
+async function renderStorage() {
+  let t = '';
+  try {
+    if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); t += `Använt: <b>${fmtBytes(e.usage)}</b> av ca ${fmtBytes(e.quota)}`; }
+    if (navigator.storage && navigator.storage.persisted) { const p = await navigator.storage.persisted(); t += `<br>Permanent lagring: ${p ? '✅ Ja' : '⚠️ Nej – tryck på knappen nedan'}`; $('#persistBtn').hidden = p; }
+  } catch (e) {}
+  $('#storageInfo').innerHTML = t || 'Lagringsinfo är inte tillgänglig i den här webbläsaren.';
+}
+async function requestPersist() { try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (e) {} }
+
+/* ---------- Export ---------- */
+function exTripId() { return $('#exTrip').value || S.active; }
+function renderExport() {
+  const trips = [...S.trips.values()].sort((a, b) => b.created - a.created);
+  const cur = S.trips.has($('#exTrip').value) ? $('#exTrip').value : S.active;
+  $('#exTrip').innerHTML = trips.length ? trips.map(t => `<option value="${t.id}"${t.id === cur ? ' selected' : ''}>${esc(t.name)}</option>`).join('') : '<option value="">Inga resor</option>';
+  renderChapters();
+  $('#txOut').value = S.trips.has(exTripId()) ? buildText(exTripId()) : '';
+}
+function chapterStops(tripId) {
+  const f = $('#chFilter').value;
+  return tripStops(tripId).filter(s => f === 'all' || (f === 'star' ? s.tags.includes('hojdpunkt') : (s.note || s.photos.length || s.audio.length || s.tags.length)));
+}
+function renderChapters() {
+  const id = exTripId(); if (!S.trips.has(id)) { $('#chOut').value = ''; return; }
+  const all = tripStops(id), list = chapterStops(id);
+  const L = Math.max(1, parseFloat($('#chLen').value) || 15) * 60, intro = $('#chIntro').value.trim();
+  const long = L >= 3600, f = t => { t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return long ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`; };
+  if (!list.length) { $('#chOut').value = ''; $('#chWarn').textContent = 'Inga stopp matchar valet.'; return; }
+  const out = []; if (intro) out.push([0, intro]);
+  const t0 = list[0].time, span = Math.max(1, list[list.length - 1].time - t0);
+  const a = intro ? Math.max(10, L * .05) : 0, b = L * .95;
+  let prev = intro ? 0 : -10;
+  list.forEach((s, i) => {
+    let t = list.length === 1 ? a : a + (s.time - t0) / span * (b - a);
+    if (i === 0 && !intro) t = 0;
+    t = Math.max(t, prev + 10); prev = t; // YouTube kräver minst 10 s per kapitel
+    out.push([t, stopTitle(s, all.indexOf(s) + 1)]);
+  });
+  $('#chOut').value = out.map(([t, l]) => f(t) + ' ' + l).join('\n');
+  $('#chWarn').textContent = out.length < 3 ? '⚠️ YouTube kräver minst 3 kapitel som börjar på 00:00.' : 'Klistra in i videobeskrivningen. Första raden måste vara 00:00.';
+}
+function buildText(tripId) {
+  const t = S.trips.get(tripId), list = tripStops(tripId);
+  if (!list.length) return 'Inga stopp i den här resan ännu.';
+  const o = [t.name.toUpperCase()];
+  const first = list[0].time, last = list[list.length - 1].time;
+  o.push(`${dayKey(first) === dayKey(last) ? fmtShort(first) : fmtShort(first) + ' – ' + fmtShort(last)} · ${list.length} stopp`);
+  let day = '';
+  list.forEach((s, i) => {
+    const dk = dayKey(s.time);
+    if (dk !== day) { day = dk; o.push('', '=== ' + fmtDay(s.time) + ' ===', ''); }
+    const prev = list[i - 1], gap = prev && dayKey(prev.time) === dk ? `  (${fmtGap(s.time - prev.time)})` : '';
+    const tags = s.tags.length ? '  [' + s.tags.map(k => TAG[k].l).join(', ') + ']' : '';
+    o.push(`#${i + 1}  ${fmtTime(s.time)}${gap}  ${stopTitle(s, i + 1)}${tags}`);
+    if (s.address && s.address !== s.title) o.push('    ' + s.address);
+    if (s.note) s.note.split('\n').forEach(l => o.push('    » ' + l));
+    const m = [];
+    if (s.photos.length) m.push(`${s.photos.length} bild${s.photos.length > 1 ? 'er' : ''}`);
+    if (s.audio.length) m.push(`${s.audio.length} röstmemo (${s.audio.map(a => fmtDur(a.dur)).join(', ')})`);
+    if (m.length) o.push('    ' + m.join(' · '));
+    if (s.lat != null) o.push('    ' + mapsLink(s));
+    o.push('');
+  });
+  return o.join('\n');
+}
+function buildGPX(tripId) {
+  const t = S.trips.get(tripId), list = tripStops(tripId).filter(s => s.lat != null);
+  const wpt = list.map((s, i) => `  <wpt lat="${s.lat.toFixed(6)}" lon="${s.lng.toFixed(6)}"><time>${new Date(s.time).toISOString()}</time><name>${esc((i + 1) + '. ' + stopTitle(s, i + 1))}</name>${s.note ? `<desc>${esc(s.note)}</desc>` : ''}</wpt>`).join('\n');
+  const trk = list.map(s => `      <trkpt lat="${s.lat.toFixed(6)}" lon="${s.lng.toFixed(6)}"><time>${new Date(s.time).toISOString()}</time></trkpt>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Färdminne" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>${esc(t.name)}</name></metadata>\n${wpt}\n  <trk><name>${esc(t.name)}</name><trkseg>\n${trk}\n  </trkseg></trk>\n</gpx>\n`;
+}
+const blobToDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+const REPORT_PANEL = `<section class="panel" id="trk">
+<div class="ph-head"><h2>🛣 Spår &amp; waypoints</h2><label class="btn pri">＋ Lägg till GPX-spår<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple hidden></label></div>
+<p class="hint" id="trkHint"></p>
+<div class="drop" id="drop">Dra in GPX-filen från Sizzapp eller mobilappen här, eller klicka. Flera filer (t.ex. en per dag) går bra.</div>
+<div class="stats" id="stats"></div>
+<table class="days" id="days"></table>
+<div class="profwrap" id="profwrap" hidden><svg id="prof" viewBox="0 0 1000 150" preserveAspectRatio="none"></svg><div class="proflbl" id="proflbl"></div></div>
+<h3>Dina stopp <span class="thr">Bocka ur de som inte ska med · välj position · ändra rubrik</span></h3>
+<div id="wpList"></div>
+<h3>Föreslagna stopp från spåret <span class="thr">stod still minst <input id="thr" type="number" min="1" value="10"> min</span></h3>
+<div id="candList"></div>
+<div class="exp"><button class="btn pri" id="exGpx">⬇ GPX med waypoints</button><button class="btn" id="exKml">⬇ KML för Google Earth</button><button class="btn" id="exTxt">⬇ Sträckor (.txt)</button><button class="btn" id="cpTxt">📋 Kopiera sträckor</button><button class="btn" id="resetSel">Återställ val</button></div>
+<p class="hint">Valen sparas i den här webbläsaren. Bilder följer inte med i GPX/KML, de finns i rapporten här nedanför.</p>
+</section>`;
+async function buildReport(tripId) {
+  const t = S.trips.get(tripId), list = tripStops(tripId);
+  const css = `body{margin:0;font:16px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#f4f2ee;color:#1d1f22}header{background:#14181d;color:#fff;padding:28px 24px}header h1{margin:0}header p{margin:6px 0 0;color:#c9ced4}#map{height:420px;margin:0}main{max-width:960px;margin:0 auto;padding:10px 18px 60px}h3.day{margin:34px 0 10px;color:#c36b00}.stop{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}.h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.n{background:#ffa21f;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-weight:800}.tm{font-weight:800;font-size:20px}.gap{color:#777;font-size:14px}h2{margin:4px 0;font-size:20px}.addr{color:#666;margin:2px 0}.tags span{display:inline-block;background:#f1ece4;border-radius:99px;padding:1px 9px;margin:2px 4px 2px 0;font-size:14px}.note{white-space:pre-wrap;background:#fbf8f3;border-left:3px solid #ffa21f;padding:8px 12px;margin:10px 0}.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}.ph img{width:100%;border-radius:10px;display:block}audio{width:100%;margin-top:8px}.ln{font-size:14px}footer{text-align:center;color:#999;padding:20px;font-size:13px}.pin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffa21f;border:2px solid #222;font:800 12px sans-serif}`;
+  const first = list[0] ? list[0].time : Date.now(), last = list.length ? list[list.length - 1].time : first;
+  const parts = [`<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.name)} – Färdminne</title><link rel="stylesheet" href="${LEAFLET_CSS}"><style>${css}${$('#tplReportCSS').textContent}</style></head><body><header><h1>${esc(t.name)}</h1><p>${dayKey(first) === dayKey(last) ? fmtDay(first) : fmtShort(first) + ' – ' + fmtShort(last)} · ${list.length} stopp</p></header><div id="map"></div>${REPORT_PANEL}<main>`];
+  let day = '';
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i], dk = dayKey(s.time);
+    if (dk !== day) { day = dk; parts.push(`<h3 class="day">${fmtDay(s.time)}</h3>`); }
+    const prev = list[i - 1], gap = prev && dayKey(prev.time) === dk ? `<span class="gap">${fmtGap(s.time - prev.time)}</span>` : '';
+    parts.push(`<section class="stop" id="s${i + 1}" data-id="${s.id}"><div class="h"><span class="n">${i + 1}</span><span class="tm">${fmtTime(s.time)}</span>${gap}</div><h2>${esc(stopTitle(s, i + 1))}</h2>`);
+    if (s.address && s.address !== s.title) parts.push(`<p class="addr">${esc(s.address)}</p>`);
+    if (s.tags.length) parts.push(`<p class="tags">${s.tags.map(k => `<span>${TAG[k].e} ${TAG[k].l}</span>`).join('')}</p>`);
+    if (s.note) parts.push(`<div class="note">${esc(s.note)}</div>`);
+    if (s.photos.length) {
+      parts.push('<div class="ph">');
+      for (const p of s.photos) { const b = await mediaBlob(p.id); if (b) parts.push(`<img src="${await blobToDataURL(b)}" alt="Stopp ${i + 1}">`); }
+      parts.push('</div>');
+    }
+    for (const a of s.audio) { const b = await mediaBlob(a.id); if (b) parts.push(`<audio controls src="${await blobToDataURL(b)}"></audio>`); }
+    if (s.lat != null) parts.push(`<p class="ln"><a href="${mapsLink(s)}" target="_blank">Öppna i Google Maps</a> · ${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</p>`);
+    parts.push('</section>');
+  }
+  const data = {trip: {id: t.id, name: t.name}, stops: list.map((s, i) => ({id: s.id, n: i + 1, time: s.time, lat: s.lat, lng: s.lng, title: stopTitle(s, i + 1), note: s.note, tags: s.tags.map(k => TAG[k].l), address: s.address}))};
+  parts.push(`</main><footer>Skapad med Färdminne ${fmtShort(Date.now())}</footer><div class="toast" id="toast"></div>`);
+  parts.push(`<script id="fm-data" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}<\/script>`);
+  parts.push(`<script src="${LEAFLET_JS}"><\/script><script>${$('#tplReportJS').textContent}<\/script></body></html>`);
+  return new Blob(parts, {type: 'text/html'});
+}
+async function buildBackup() {
+  const trips = [...S.trips.values()], stops = [...S.stops.values()];
+  const ids = stops.flatMap(s => [...s.photos.flatMap(p => [p.id, p.thumb]), ...s.audio.map(a => a.id)]);
+  const parts = [`{"app":"fardminne","v":1,"exported":${Date.now()},"trips":${JSON.stringify(trips)},"stops":${JSON.stringify(stops)},"media":{`];
+  let first = true;
+  for (const id of ids) {
+    const b = await mediaBlob(id); if (!b) continue;
+    parts.push((first ? '' : ',') + JSON.stringify(id) + ':' + JSON.stringify(await blobToDataURL(b)));
+    first = false;
+  }
+  parts.push('}}');
+  return new Blob(parts, {type: 'application/json'});
+}
+function dataURLToBlob(d) {
+  const i = d.indexOf(','), meta = d.slice(5, i), type = meta.split(';')[0], bin = atob(d.slice(i + 1));
+  const u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+  return new Blob([u], {type});
+}
+async function importBackup(file) {
+  let j;
+  try { j = JSON.parse(await file.text()); } catch (e) { toast('⚠️ Filen kunde inte läsas', 4000); return; }
+  if (j.app !== 'fardminne') { toast('⚠️ Det här är ingen Färdminne-backup', 4000); return; }
+  if (!confirm(`Återställa ${j.trips.length} resor och ${j.stops.length} stopp?\nBefintliga resor behålls. Stopp med samma id skrivs över.`)) return;
+  toast('Återställer…', 10000);
+  try {
+    for (const [id, d] of Object.entries(j.media || {})) { const b = dataURLToBlob(d); await DB.put('media', {id, type: b.type, buf: await b.arrayBuffer()}); }
+    for (const s of j.stops) { await DB.put('stops', s); S.stops.set(s.id, s); }
+    for (const t of j.trips) { await DB.put('trips', t); S.trips.set(t.id, t); }
+    if (!S.trips.has(S.active) && j.trips[0]) await setActive(j.trips[0].id);
+    toast('✓ Backup återställd'); processGeo(); refresh();
+  } catch (e) { toast('⚠️ Fel vid återställning: ' + e.message, 5000); }
+}
+
+/* Filer: förbered först, dela/ladda ner sedan (krävs av iPhone) */
+let readyFile = null;
+function offerFile(blob, name, onDone) {
+  readyFile = {blob, name, onDone};
+  $('#fdName').textContent = `${name} · ${fmtBytes(blob.size)}`;
+  let canShare = false;
+  try { canShare = !!(navigator.canShare && navigator.canShare({files: [new File([blob], name, {type: blob.type})]})); } catch (e) {}
+  $('#fdShare').hidden = !canShare;
+  openOv($('#fileDlg'));
+}
+async function shareReady() {
+  const f = readyFile; if (!f) return;
+  try { await navigator.share({files: [new File([f.blob], f.name, {type: f.blob.type})], title: f.name}); f.onDone && f.onDone(); closeOv(); }
+  catch (e) { if (e.name !== 'AbortError') { toast('Delning misslyckades – prova Ladda ner'); } }
+}
+function downloadReady() {
+  const f = readyFile; if (!f) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f.blob); a.download = f.name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+  f.onDone && f.onDone();
+}
+const safeName = s => (s || 'resa').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-') || 'resa';
+async function withBusy(btn, label, fn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = label;
+  try { await fn(); } catch (e) { toast('⚠️ ' + e.message, 5000); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast('✓ Kopierat'); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('✓ Kopierat'); }
+}
+async function shareText(text, title) {
+  if (navigator.share) { try { await navigator.share({title, text}); } catch (e) {} } else copyText(text);
+}
+
+/* ---------- Händelser ---------- */
+function bind() {
+  document.querySelectorAll('.tabbar button').forEach(b => b.onclick = () => show(b.dataset.view));
+  $('#tripBtn').onclick = () => show('trips');
+
+  $('#bigStop').onclick = async () => {
+    if (stopBusy) return; stopBusy = true;
+    try { const id = await quickStop(); openEditor(id); } finally { setTimeout(() => stopBusy = false, 800); }
+  };
+  $('#qPhoto').onclick = () => { S.pendingTarget = quickThenEdit(); $('#fCam').click(); };
+  $('#qVoice').onclick = () => {
+    if (R.rec) { stopRec(); return; }
+    let resolveId; const target = new Promise(r => resolveId = r);
+    startRec(target).then(ok => { if (ok) quickThenEdit().then(resolveId); else resolveId(null); });
+  };
+  $('#recent').onclick = e => { const el = e.target.closest('[data-id]'); if (el) openEditor(el.dataset.id); };
+  $('#banners').onclick = async e => {
+    if (e.target.dataset.dismiss) { S.installDismissed = true; DB.meta('installDismissed', true); renderRide(); }
+    if (e.target.dataset.goto) show(e.target.dataset.goto);
+    if (e.target.id === 'doInstall' && S.installEvt) { S.installEvt.prompt(); S.installEvt = null; renderRide(); }
+  };
+
+  $('#tlList').onclick = e => {
+    const img = e.target.closest('img[data-full]');
+    if (img) { openLightbox(img.dataset.full); return; }
+    const el = e.target.closest('[data-id]'); if (el) openEditor(el.dataset.id);
+  };
+  $('#tlMapToggle').onclick = () => { S.showMap = !S.showMap; DB.meta('showMap', S.showMap); renderTimeline(); };
+  $('#tlAdd').onclick = async () => {
+    const t = await ensureTrip(), list = tripStops(t.id), last = list[list.length - 1];
+    const time = last && Date.now() - last.time > 12 * 36e5 ? last.time + 30 * 60000 : Date.now();
+    const s = makeStop(t.id, time); await addStop(s); refresh(); openEditor(s.id);
+    toast('Nytt stopp – ställ in tid och plats');
+  };
+
+  // Redigerare
+  $('#editor').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeOv(); });
+  $('#edPlace').oninput = e => updateStop(edId, s => { s.title = e.target.value; s.titleEdited = !!e.target.value.trim(); }, 500);
+  $('#edPlace').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+  $('#edNote').oninput = e => updateStop(edId, s => { s.note = e.target.value; }, 500);
+  $('#edTime').onchange = e => { const v = parseLocalInput(e.target.value); if (v) { updateStop(edId, s => { s.time = v; }); renderEditor(); refresh(); } };
+  $('#edTags').onclick = e => { const k = e.target.closest('[data-tag]'); if (!k) return; const tag = k.dataset.tag; updateStop(edId, s => { s.tags = s.tags.includes(tag) ? s.tags.filter(x => x !== tag) : [...s.tags, tag]; }); k.classList.toggle('on'); refresh(); };
+  $('#edLocate').onclick = () => { const id = edId; updateStop(id, s => { s.addr = 'locating'; if (!s.titleEdited) s.title = ''; s.address = ''; }); renderEdLoc(S.stops.get(id)); locateStop(id); };
+  $('#edPick').onclick = openPicker;
+  $('#edCam').onclick = () => { S.pendingTarget = null; $('#fCam').click(); };
+  $('#edLib').onclick = () => { S.pendingTarget = null; $('#fLib').click(); };
+  $('#fCam').onchange = e => onPhotoFiles(e.target);
+  $('#fLib').onchange = e => onPhotoFiles(e.target);
+  $('#edPhotos').onclick = async e => {
+    const del = e.target.dataset.delphoto;
+    if (del) { if (!confirm('Ta bort bilden?')) return; const s = S.stops.get(edId), p = s.photos.find(x => x.id === del); updateStop(edId, s => { s.photos = s.photos.filter(x => x.id !== del); }); await delMedia(p.id); await delMedia(p.thumb); onStopChanged(edId); return; }
+    const img = e.target.closest('img[data-full]'); if (img) openLightbox(img.dataset.full);
+  };
+  $('#edAudio').onclick = async e => {
+    const del = e.target.dataset.delaudio; if (!del) return;
+    if (!confirm('Ta bort röstmemot?')) return;
+    updateStop(edId, s => { s.audio = s.audio.filter(x => x.id !== del); }); await delMedia(del); onStopChanged(edId);
+  };
+  $('#edRec').onclick = () => { if (R.rec) stopRec(); else startRec(Promise.resolve(edId)); };
+  $('#edDelete').onclick = async () => { if (!confirm('Radera stoppet med bilder och röstmemon?')) return; const id = edId; edId = null; await deleteStop(id); closeOv(); toast('Stoppet raderat'); };
+
+  // Kartväljare
+  $('#picker').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeOv(); });
+  $('#pkGo').onclick = pickerSearch;
+  $('#pkQ').onkeydown = e => { if (e.key === 'Enter') pickerSearch(); };
+  $('#pkResults').onclick = e => { const b = e.target.closest('[data-lat]'); if (b && pkMap) { pkMap.setView([+b.dataset.lat, +b.dataset.lon], 16); $('#pkResults').innerHTML = ''; } };
+  $('#pkMe').onclick = async () => { try { const p = await getPos(); pkMap && pkMap.setView([p.coords.latitude, p.coords.longitude], 16); } catch (e) { toast(geoErr(e)); } };
+  $('#pkUse').onclick = () => {
+    if (!pkMap) { closeOv(); return; }
+    const c = pkMap.getCenter(), id = edId;
+    updateStop(id, s => { s.lat = c.lat; s.lng = c.lng; s.acc = null; s.addr = 'pending'; s.address = ''; if (!s.titleEdited) s.title = ''; });
+    closeOv(); onStopChanged(id); processGeo();
+  };
+
+  $('#lightbox').onclick = () => closeOv();
+  $('#helpBtn').onclick = () => openHelp();
+  $('#help').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeOv(); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-help]')) openHelp(); });
+  $('#fileDlg').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.id === 'fileDlg') closeOv(); });
+  $('#fdShare').onclick = shareReady;
+  $('#fdDown').onclick = downloadReady;
+
+  // Export
+  $('#exTrip').onchange = renderExport;
+  ['chLen', 'chIntro'].forEach(id => $('#' + id).oninput = renderChapters);
+  $('#chFilter').onchange = renderChapters;
+  $('#v-ex').addEventListener('click', e => {
+    const c = e.target.dataset.copy, s = e.target.dataset.share;
+    if (c) copyText($('#' + c).value);
+    if (s) shareText($('#' + s).value, S.trips.get(exTripId())?.name || 'Färdminne');
+  });
+  $('#txFile').onclick = () => { const t = S.trips.get(exTripId()); if (!t) return; offerFile(new Blob([buildText(t.id)], {type: 'text/plain'}), safeName(t.name) + '-stopplista.txt'); };
+  $('#gpxBtn').onclick = () => { const t = S.trips.get(exTripId()); if (!t) return toast('Välj en resa'); if (!tripStops(t.id).some(s => s.lat != null)) return toast('Inga stopp med position'); offerFile(new Blob([buildGPX(t.id)], {type: 'application/gpx+xml'}), safeName(t.name) + '.gpx'); };
+  $('#repBtn').onclick = e => { const t = S.trips.get(exTripId()); if (!t) return toast('Välj en resa'); withBusy(e.target, 'Skapar rapport…', async () => offerFile(await buildReport(t.id), safeName(t.name) + '-rapport.html')); };
+
+  // Resor
+  $('#newTrip').onclick = async () => { const n = prompt('Namn på resan:', 'Resa ' + fmtShort(Date.now())); if (n === null) return; await newTrip(n.trim() || undefined); toast('✓ Ny resa skapad och vald'); refresh(); };
+  $('#tripList').onclick = async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const t = S.trips.get(b.dataset.t); if (!t) return;
+    if (b.dataset.act === 'use') { await setActive(t.id); toast('Aktiv resa: ' + t.name); refresh(); }
+    if (b.dataset.act === 'ren') { const n = prompt('Nytt namn:', t.name); if (n && n.trim()) { t.name = n.trim(); await DB.put('trips', t); refresh(); } }
+    if (b.dataset.act === 'del') {
+      const l = tripStops(t.id);
+      if (!confirm(`Radera "${t.name}" med ${l.length} stopp, bilder och röstmemon?`)) return;
+      if (l.length && !confirm('Är du säker? Det går inte att ångra.')) return;
+      for (const s of l) await deleteStop(s.id);
+      S.trips.delete(t.id); await DB.del('trips', t.id);
+      if (S.active === t.id) await setActive([...S.trips.values()].sort((a, b) => b.created - a.created)[0]?.id || null);
+      toast('Resan raderad'); refresh();
+    }
+  };
+  $('#backupBtn').onclick = e => withBusy(e.target, 'Skapar backup…', async () => {
+    const blob = await buildBackup(), d = new Date();
+    offerFile(blob, `fardminne-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`, async () => { S.lastBackup = Date.now(); await DB.meta('lastBackup', S.lastBackup); });
+  });
+  $('#importBtn').onclick = () => $('#fImport').click();
+  $('#fImport').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
+  $('#persistBtn').onclick = async () => { await requestPersist(); renderStorage(); const p = navigator.storage && navigator.storage.persisted && await navigator.storage.persisted(); toast(p ? '✓ Permanent lagring beviljad' : 'Webbläsaren nekade. Installera appen på hemskärmen och försök igen.', 4000); };
+
+  window.addEventListener('online', () => { renderHeader(); processGeo(); if (S.view === 'tl') renderTimeline(); });
+  window.addEventListener('offline', renderHeader);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushSaves(); else processGeo(); });
+  window.addEventListener('pagehide', flushSaves);
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; if (S.view === 'ride') renderRide(); });
+}
+function openHelp() { if (!$('#help').hidden) return; openOv($('#help')); $('#help .ov-body').scrollTop = 0; }
+function openLightbox(id) { $('#lbImg').src = ''; mediaURL(id).then(u => $('#lbImg').src = u); openOv($('#lightbox')); }
+
+/* ---------- Start ---------- */
+async function init() {
+  try {
+    const [trips, stops] = await Promise.all([DB.all('trips'), DB.all('stops')]);
+    trips.forEach(t => S.trips.set(t.id, t));
+    stops.forEach(s => { if (s.addr === 'locating') { s.addr = s.lat != null ? 'pending' : 'nogps'; DB.put('stops', s); } S.stops.set(s.id, s); });
+    S.active = await DB.meta('active');
+    if (!S.trips.has(S.active)) S.active = [...S.trips.values()].sort((a, b) => b.created - a.created)[0]?.id || null;
+    S.lastBackup = (await DB.meta('lastBackup')) || 0;
+    S.showMap = (await DB.meta('showMap')) !== false;
+    S.installDismissed = !!(await DB.meta('installDismissed'));
+  } catch (e) { alert('Kunde inte öppna den lokala lagringen: ' + (e && e.message)); }
+  bind();
+  show('ride');
+  if (!(await DB.meta('helpSeen'))) { DB.meta('helpSeen', true); if (!S.stops.size) openHelp(); }
+  processGeo();
+  setInterval(processGeo, 60000);
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+init();
+</script>
+</body>
+</html>
