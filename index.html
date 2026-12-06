@@ -287,6 +287,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
     <div class="sec">Hjälp</div>
     <button class="btn block" data-help>📖 Öppna manualen</button>
 
+    <div class="sec">Om appen</div>
+    <div class="card sm"><div>Färdminne version <b id="appVer"></b></div><div class="hint">Efter en uppdatering på GitHub: tryck på knappen, eller stäng appen helt och öppna den igen.</div><div style="height:8px"></div><button class="btn sm block" id="updBtn">🔄 Leta efter uppdatering</button></div>
+
     <div class="sec">Installera</div>
     <div class="card sm" id="installInfo"></div>
   </section>
@@ -410,6 +413,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
       <p>På datorn kan du bygga ut tidslinjen med GPS-spår, bilder och videoklipp.</p>
       <ol>
         <li>Öppna <b>rapportfilen</b> från steg 7 på datorn. Dubbelklicka så öppnas den i webbläsaren.</li>
+        <li>Tryck på den orange knappen <span class="k">❓ Hjälp</span> uppe till höger eller nere i hörnet. Där finns en guide till allt du kan göra på datorn.</li>
         <li>Exportera resans rutt som <b>GPX</b> från din GPS-app.</li>
         <li><b>Dra in GPX-filen</b> i rapporten, eller klicka <span class="k">＋ Lägg till GPX-spår</span>.</li>
         <li>Rutten och dina stopp syns på kartan, med avstånd och färdtid mellan stoppen.</li>
@@ -453,6 +457,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
 
     <div style="height:10px"></div>
     <button class="btn accent block" data-close>Jag fattar – stäng manualen</button>
+    <p class="hint" style="text-align:center">Färdminne version 2026-12-06 · v9</p>
   </div>
 </div>
 
@@ -631,6 +636,9 @@ details.box[open]>summary:before{transform:rotate(90deg)}
 .k{display:inline-block;background:#f1ece4;border:1px solid #ddd3c4;border-radius:7px;padding:0 7px;font-weight:700;white-space:nowrap;font-size:14px}
 .rh-tip{background:#eef8f0;border-left:4px solid #2f9e44;border-radius:8px;padding:8px 12px}
 .rh-q{font-weight:800;margin:14px 0 2px}
+.helpfab{position:fixed;right:20px;bottom:20px;z-index:4400;background:#ffa21f;border:2px solid #14181d;color:#14181d;border-radius:99px;padding:12px 18px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.helpfab:hover{background:#ffb44a}
+.helphdr{float:right;margin-top:4px;background:#ffa21f;border:0;color:#14181d;border-radius:10px;padding:10px 16px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 
 </script>
 
@@ -1358,7 +1366,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     const line = pts.map(p => p[0].toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
     const marks = w.filter(p => p.idx != null).map(p => { const x = (CUM[p.idx] / tot * 1000).toFixed(1); return '<line x1="' + x + '" x2="' + x + '" y1="0" y2="150" stroke="' + (p.kind === 'stop' ? '#e88a00' : p.kind === 'mem' ? '#2f9e44' : '#4a7bd0') + '" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".8"/>'; }).join('');
     $('prof').innerHTML = '<polygon points="0,150 ' + line + ' 1000,150" fill="#ffe2b8"/><polyline points="' + line + '" fill="none" stroke="#d9480f" stroke-width="2" vector-effect="non-scaling-stroke"/>' + marks;
-    $('proflbl').innerHTML = '<span>0 km · ' + Math.round(mn) + '–' + Math.round(mx) + ' m ö.h.</span><span>Streck: 🟧 stopp 🟩 minnen 🟦 föreslagna</span><span>' + km(tot) + '</span>';
+    $('proflbl').innerHTML = '<span>0 ' + UL + ' · ' + Math.round(mn) + '–' + Math.round(mx) + ' m ö.h.</span><span>Streck: 🟧 stopp 🟩 minnen 🟦 föreslagna</span><span>' + km(tot) + '</span>';
   }
   function renderCams() {
     const g = {};
@@ -1727,7 +1735,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
   const help = $('rhelp');
   const openHelp = () => { if (help) { help.hidden = false; try { localStorage.setItem('fardminne-report-help', '1'); } catch (e) {} } };
   if (help) {
-    $('helpOpen').addEventListener('click', openHelp);
+    document.querySelectorAll('#helpOpen, .helpfab, .helphdr').forEach(el => el.addEventListener('click', openHelp));
     $('helpClose').addEventListener('click', () => { help.hidden = true; });
     help.addEventListener('click', e => { if (e.target === help) help.hidden = true; });
     let seen = null; try { seen = localStorage.getItem('fardminne-report-help'); } catch (e) {}
@@ -1772,6 +1780,7 @@ const isStandalone = () => matchMedia('(display-mode: standalone)').matches || n
 let toastT;
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 
+const APP_VERSION = '2026-12-06 · v9';
 const MODES = {mc: ['🏍️', 'Motorcykel'], bil: ['🚗', 'Bil'], husbil: ['🚐', 'Husbil/husvagn'], bat: ['⛵', 'Båt'], cykel: ['🚲', 'Cykel'], fots: ['🥾', 'Till fots'], kollektivt: ['🚆', 'Tåg/buss'], annat: ['🧭', 'Annat']};
 const TAGS = [['fika','☕','Fika'],['mat','🍔','Mat'],['utsikt','📸','Utsikt'],['hojdpunkt','⭐','Höjdpunkt'],['vag','🛣️','Fin sträcka'],['tank','⛽','Tanka/ladda'],['paus','⏸️','Paus'],['mote','👋','Möte'],['problem','🔧','Problem'],['natt','🏕️','Övernattning']];
 const TAG = Object.fromEntries(TAGS.map(([k, e, l]) => [k, {e, l}]));
@@ -2151,6 +2160,7 @@ function renderRide() {
   if (unsaved && Date.now() - S.lastBackup > 3 * 864e5) {
     b.push(`<div class="banner"><div class="t"><b>💾 Dags för backup</b><br>${unsaved} stopp är inte säkerhetskopierade.<br><button class="btn sm" data-goto="trips">Gör backup</button></div></div>`);
   }
+  if (S.updated) b.unshift('<div class="banner"><div class="t"><b>✨ Ny version installerad</b><br><button class="btn sm accent" onclick="location.reload()">Ladda om appen</button></div></div>');
   $('#banners').innerHTML = b.join('');
   const list = tripStops();
   $('#recent').innerHTML = list.length ? list.slice(-4).reverse().map(s => {
@@ -2208,6 +2218,7 @@ function renderTrips() {
   $('#backupInfo').innerHTML = S.lastBackup ? `Senaste backup: <b>${fmtShort(S.lastBackup)} ${fmtTime(S.lastBackup)}</b>` : '<b style="color:var(--accent)">Ingen backup gjord ännu.</b>';
   $('#installInfo').innerHTML = isStandalone() ? '✅ Appen körs installerad. Använd alltid ikonen på hemskärmen – en installerad app har sin egen lagring, skild från webbläsaren.'
     : (isIOS() ? 'iPhone: öppna sidan i <b>Safari</b> → <b>Dela</b> ⬆︎ → <b>Lägg till på hemskärmen</b>. Använd sedan bara ikonen, eftersom den har egen lagring.' : 'Android: i <b>Chrome</b> → <b>⋮</b> → <b>Installera app</b> eller <b>Lägg till på startskärmen</b>. Använd sedan ikonen.');
+  $('#appVer').textContent = APP_VERSION;
   renderStorage();
 }
 async function renderStorage() {
@@ -2312,7 +2323,7 @@ async function buildReport(tripId) {
   const t = S.trips.get(tripId), list = tripStops(tripId);
   const css = `body{margin:0;font:16px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#f4f2ee;color:#1d1f22}header{background:#14181d;color:#fff;padding:28px 24px}header h1{margin:0}header p{margin:6px 0 0;color:#c9ced4}#map{height:420px;margin:0}main{max-width:960px;margin:0 auto;padding:10px 18px 60px}h3.day{margin:34px 0 10px;color:#c36b00}.stop{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}.h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.n{background:#ffa21f;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-weight:800}.tm{font-weight:800;font-size:20px}.gap{color:#777;font-size:14px}h2{margin:4px 0;font-size:20px}.addr{color:#666;margin:2px 0}.tags span{display:inline-block;background:#f1ece4;border-radius:99px;padding:1px 9px;margin:2px 4px 2px 0;font-size:14px}.note{white-space:pre-wrap;background:#fbf8f3;border-left:3px solid #ffa21f;padding:8px 12px;margin:10px 0}.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}.ph img{width:100%;border-radius:10px;display:block}audio{width:100%;margin-top:8px}.ln{font-size:14px}footer{text-align:center;color:#999;padding:20px;font-size:13px}.pin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffa21f;border:2px solid #222;font:800 12px sans-serif}`;
   const first = list[0] ? list[0].time : Date.now(), last = list.length ? list[list.length - 1].time : first;
-  const parts = [`<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.name)} – Färdminne</title><link rel="stylesheet" href="${LEAFLET_CSS}"><style>${css}${$('#tplReportCSS').textContent}</style></head><body><header><h1>${MODES[t.mode || 'annat'][0]} ${esc(t.name)}</h1><p>${dayKey(first) === dayKey(last) ? fmtDay(first) : fmtShort(first) + ' – ' + fmtShort(last)} · ${list.length} stopp</p></header><div id="map"></div>${REPORT_PANEL}<main>`];
+  const parts = [`<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.name)} – Färdminne</title><link rel="stylesheet" href="${LEAFLET_CSS}"><style>${css}${$('#tplReportCSS').textContent}</style></head><body><header><button class="helphdr">❓ Hjälp</button><h1>${MODES[t.mode || 'annat'][0]} ${esc(t.name)}</h1><p>${dayKey(first) === dayKey(last) ? fmtDay(first) : fmtShort(first) + ' – ' + fmtShort(last)} · ${list.length} stopp</p></header><div id="map"></div>${REPORT_PANEL}<main>`];
   let day = '';
   for (let i = 0; i < list.length; i++) {
     const s = list[i], dk = dayKey(s.time);
@@ -2332,7 +2343,7 @@ async function buildReport(tripId) {
     parts.push('</section>');
   }
   const data = {trip: {id: t.id, name: t.name, mode: t.mode || 'annat'}, stops: list.map((s, i) => ({id: s.id, n: i + 1, time: s.time, lat: s.lat, lng: s.lng, title: stopTitle(s, i + 1), note: s.note, tags: s.tags.map(k => TAG[k].l), address: s.address}))};
-  parts.push(`</main><footer>Skapad med Färdminne ${fmtShort(Date.now())}</footer><div class="toast" id="toast"></div>${$('#tplReportHelp').textContent}<div id="lb" hidden><img id="lbImg" alt=""><div id="lbCap"></div></div>`);
+  parts.push(`</main><footer>Skapad med Färdminne ${fmtShort(Date.now())}</footer><div class="toast" id="toast"></div><button class="helpfab" title="Hjälp">❓ Hjälp</button>${$('#tplReportHelp').textContent}<div id="lb" hidden><img id="lbImg" alt=""><div id="lbCap"></div></div>`);
   parts.push(`<script id="fm-data" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}<\/script>`);
   parts.push(`<script src="${LEAFLET_JS}"><\/script><script>${$('#tplReportJS').textContent}<\/script></body></html>`);
   return new Blob(parts, {type: 'text/html'});
@@ -2549,6 +2560,13 @@ function bind() {
   $('#fImport').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
   $('#persistBtn').onclick = async () => { await requestPersist(); renderStorage(); const p = navigator.storage && navigator.storage.persisted && await navigator.storage.persisted(); toast(p ? '✓ Permanent lagring beviljad' : 'Webbläsaren nekade. Installera appen på hemskärmen och försök igen.', 4000); };
 
+  $('#updBtn').onclick = async () => {
+    if (!('serviceWorker' in navigator)) { location.reload(); return; }
+    toast('Letar efter uppdatering…');
+    try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+    setTimeout(() => location.reload(), 1500);
+  };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => { S.updated = true; if (S.view === 'ride') renderRide(); });
   window.addEventListener('online', () => { renderHeader(); processGeo(); if (S.view === 'tl') renderTimeline(); });
   window.addEventListener('offline', renderHeader);
   document.addEventListener('visibilitychange', () => { if (document.hidden) flushSaves(); else processGeo(); });

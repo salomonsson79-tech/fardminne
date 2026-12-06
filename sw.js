@@ -1,12 +1,12 @@
 // Färdminne service worker – gör att appen startar även utan täckning.
-const CACHE = 'fardminne-v8';
+const CACHE = 'fardminne-v9';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const LIBS = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await c.addAll(SHELL);
+    await c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})));
     // Kartbiblioteket cachas om det går, men får inte stoppa installationen
     await Promise.all(LIBS.map(u => c.add(new Request(u, {mode: 'no-cors'})).catch(() => {})));
     self.skipWaiting();
