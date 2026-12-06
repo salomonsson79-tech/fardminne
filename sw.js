@@ -1,5 +1,5 @@
 // Färdminne service worker – gör att appen startar även utan täckning.
-const CACHE = 'fardminne-v4';
+const CACHE = 'fardminne-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const LIBS = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 

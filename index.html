@@ -406,8 +406,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
       <p><b>Få filen till datorn:</b> tryck <span class="k">↗ Dela / Spara i Filer</span> och välj t.ex. AirDrop, mejl, iCloud Drive eller Google Drive.</p>
     </div></details>
 
-    <details><summary><span class="num">8</span>På datorn: lägg till GPS-spåret</summary><div class="in">
-      <p>Har du kört med en GPS-tracker eller en app som spelar in rutten (t.ex. Sizzapp)? Då kan du slå ihop rutten med dina stopp.</p>
+    <details><summary><span class="num">8</span>På datorn: spår, bilder och video</summary><div class="in">
+      <p>På datorn kan du bygga ut tidslinjen med GPS-spår, bilder och videoklipp.</p>
       <ol>
         <li>Öppna <b>rapportfilen</b> från steg 7 på datorn. Dubbelklicka så öppnas den i webbläsaren.</li>
         <li>Exportera resans rutt som <b>GPX</b> från din GPS-app.</li>
@@ -418,6 +418,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
         <li>Under <b>Föreslagna stopp</b> ser du platser där du stod still utan att trycka STOPP. Bocka i de du vill ha med och ge dem ett namn.</li>
         <li>Klicka <span class="k">⬇ GPX med waypoints</span>, <span class="k">⬇ KML för Google Earth</span> eller <span class="k">⬇ Sträckor</span>.</li>
       </ol>
+      <p><b>📷 Bilder:</b> dra in bilder från telefonen eller kameran. Bilder tagna nära varandra blir ett <b>minne</b> i tidslinjen. Bilder med GPS hamnar där de togs, och bilder utan GPS placeras på rutten efter klockslag. Ligger bilderna nära ett av dina stopp läggs de till där. Det kan du ändra under <i>Lägg till i</i>.</p>
+      <p><b>🎬 Videoklipp:</b> dra in dina klipp, så får du en klipplista som visar när varje klipp spelades in och vilket stopp eller vilken sträcka det hör till. Den går att ladda ner till Excel.</p>
+      <p><b>⏱ Fel klocka i kameran?</b> Under <i>Kameror och klockor</i> skriver du hur många minuter som ska läggas till. Då flyttas allt från den kameran rätt.</p>
+      <p><b>🌦 Väder:</b> tryck <span class="k">Hämta väder</span> för att få temperatur och väder vid varje stopp.</p>
+      <p><b>↔ Vågrät tidslinje:</b> tryck <span class="k">↔ Vågrät</span> för att se hela dagen som en tidsaxel med stopp, sträckor och videoklipp, ungefär som i ett redigeringsprogram. Klicka på ett kort för att se bilderna.</p>
+      <div class="warn"><b>Spara!</b> Bilder, klipp och GPS-spår finns kvar nästa gång bara om du trycker <span class="k">💾 Spara uppdaterad rapport</span>. Öppna sedan den nya filen.</div>
       <div class="tip">Dina val sparas i datorns webbläsare. Du kan stänga rapporten och fortsätta senare.</div>
     </div></details>
 
@@ -482,27 +488,45 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
 
 <!-- Mall: extra stil för rapporten (används bara när rapporten skapas) -->
 <script type="text/plain" id="tplReportCSS">
-.panel{max-width:960px;margin:0 auto;padding:18px 18px 0}
+[hidden]{display:none!important}
+.panel{max-width:1100px;margin:0 auto;padding:18px 18px 0}
 .panel h2{margin:0;font-size:22px}
-.panel h3{margin:26px 0 8px;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ph-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #d6d0c6;background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;color:#1d1f22}
+.addbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #d6d0c6;background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;color:#1d1f22;text-decoration:none}
 .btn:hover{background:#faf6ef}
+.btn.sm{padding:4px 10px;font-size:14px}
 .btn.pri{background:#ffa21f;border-color:#e88a00}
 .btn.pri:hover{background:#ffb44a}
+.btn[disabled]{opacity:.5;cursor:wait}
 .hint{color:#6b6f75;font-size:14px;margin:8px 0}
-.drop{border:2px dashed #e0b56b;border-radius:14px;padding:18px;text-align:center;color:#8a5a00;background:#fffaf0;margin-top:12px}
+.drop{border:2px dashed #e0b56b;border-radius:14px;padding:16px;text-align:center;color:#8a5a00;background:#fffaf0;margin-top:12px;cursor:pointer}
 body.drag .drop{background:#ffefcc;border-color:#e88a00}
+body.drag:after{content:"Släpp filerna här";position:fixed;inset:0;background:rgba(255,162,31,.18);border:4px dashed #e88a00;display:grid;place-items:center;font-size:28px;font-weight:800;color:#8a5a00;z-index:3000;pointer-events:none}
+#status{font-weight:600;color:#8a5a00}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.tools label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:14px}
 .stat{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
-.stat b{display:block;font-size:20px}
+.stat b{display:block;font-size:19px}
 .stat span{font-size:13px;color:#6b6f75}
 .days{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;background:#fff;border-radius:12px;overflow:hidden}
+.days:empty{display:none}
 .days td{padding:7px 12px;border-top:1px solid #f0ebe3}
 .days td+td{text-align:right}
 .profwrap{background:#fff;border-radius:12px;margin-top:10px;padding:8px 8px 4px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
 #prof{width:100%;height:150px;display:block}
-.proflbl{display:flex;justify-content:space-between;font-size:12px;color:#6b6f75;padding:0 4px}
+.proflbl{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#6b6f75;padding:0 4px;flex-wrap:wrap}
+details.box{background:#efe9df;border-radius:14px;margin:12px 0;padding:0 12px 6px}
+details.box>summary{list-style:none;cursor:pointer;padding:12px 2px 8px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary:before{content:"▸";color:#c36b00;transition:transform .15s}
+details.box[open]>summary:before{transform:rotate(90deg)}
+.cnt{background:#fff;border-radius:99px;padding:0 9px;font-size:13px;color:#6b6f75}
+.thr{font-weight:400;font-size:14px;color:#55595f}
+.thr input,.cams input{width:64px;font:inherit;padding:3px 6px;border:1px solid #d6d0c6;border-radius:6px}
+.cams{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:15px}
+.cams td{padding:8px 12px;border-top:1px solid #f0ebe3}
 .wp{display:flex;gap:10px;background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,.07);align-items:flex-start}
 .wp.off{opacity:.45}
 .wp.off .ti{text-decoration:line-through}
@@ -510,419 +534,1025 @@ body.drag .drop{background:#ffefcc;border-color:#e88a00}
 .wp .inc input{width:20px;height:20px;accent-color:#e88a00;cursor:pointer}
 .wp .main{flex:1;min-width:0}
 .wp .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.wp .tm{font-weight:700;white-space:nowrap}
+.wp .tm{font-weight:700;white-space:nowrap;font-size:15px}
 .wp .ti{flex:1;min-width:180px;font:inherit;font-weight:600;border:1px solid transparent;border-radius:8px;padding:5px 8px;background:#f8f5f0}
 .wp .ti:focus{border-color:#e88a00;outline:none;background:#fff}
-.wp .sub{font-size:14px;color:#55595f;margin-top:5px;display:flex;gap:14px;flex-wrap:wrap}
+.wp .sub{font-size:14px;color:#55595f;margin-top:5px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .wp .sub label{cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.wp .sub select{font:inherit;padding:3px 6px;border-radius:6px;border:1px solid #d6d0c6;max-width:100%}
 .wp .leg{font-size:14px;color:#c36b00;margin-top:4px;font-weight:600}
-.wp .warn{color:#b42318}
+.warn{color:#b42318}
+.attached{color:#2f9e44;font-weight:700}
 .wp .n{background:#ffa21f;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-weight:800;font-size:13px}
-.wp.cand .n{background:#9aa3ad;color:#fff}
+.n.mem{background:#2f9e44 !important;color:#fff}
+.n.cand,.wp.cand .n{background:#9aa3ad;color:#fff}
 .wp.cand.on .n{background:#4a7bd0}
-.exp{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
-.thr{font-weight:400;font-size:14px;color:#55595f}
-.thr input{width:60px;font:inherit;padding:3px 6px;border:1px solid #d6d0c6;border-radius:6px}
+.strip{display:flex;gap:5px;margin-top:6px;overflow-x:auto}
+.strip img{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:zoom-in;flex:none}
+.nothumb,.more{width:64px;height:64px;border-radius:8px;background:#eee;display:grid;place-items:center;font-size:12px;color:#777;flex:none}
+.clips{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+.clips th{text-align:left;padding:8px 10px;background:#f8f5f0;font-size:13px;color:#6b6f75}
+.clips td{padding:7px 10px;border-top:1px solid #f0ebe3;vertical-align:top}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.exp{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.seg{display:inline-flex;border:1px solid #d6d0c6;border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.seg button.on{background:#14181d;color:#fff}
 .stop.off{opacity:.4}
+.stop.mem{border-left:5px solid #2f9e44}
+.stop.candsec{border-left:5px solid #4a7bd0}
+.meta2{color:#55595f;font-size:15px;margin:6px 0}
+.vleg{color:#c36b00;font-weight:700;font-size:14px;margin:4px 0 4px 28px;padding-left:12px;border-left:3px dotted #e0b56b}
+.vclips{font-size:14px;margin-top:8px;background:#f8f5f0;border-radius:10px;padding:8px 12px}
+.vclips div{margin:2px 0}
+.noimg{background:#eee;border-radius:10px;padding:20px 10px;text-align:center;color:#777;font-size:13px}
+.ph img{cursor:zoom-in}
+#htlWrap{max-width:none;margin:10px 0 0}
+.htlbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:0 18px}
+.htlbar input[type=range]{width:220px}
+#htlLegend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#55595f}
+#htl{overflow-x:auto;background:#fff;margin:10px 0;border-top:1px solid #e7e1d7;border-bottom:1px solid #e7e1d7}
+.hin{position:relative}
+.haxis{position:absolute;left:0;height:2px;background:#14181d}
+.hday{position:absolute;top:4px;font-weight:800;color:#c36b00;white-space:nowrap;font-size:14px}
+.htick{position:absolute;font-size:11px;color:#8a8f96;transform:translateX(-50%);white-space:nowrap}
+.htick:after{content:"";position:absolute;left:50%;top:15px;width:1px;height:7px;background:#14181d}
+.hbreak{position:absolute;font-size:20px;color:#8a8f96;transform:translateX(-50%);background:#fff;padding:0 6px}
+.hconn{position:absolute;width:1px;background:#d6d0c6;z-index:1}
+.hdot{position:absolute;width:12px;height:12px;border-radius:50%;margin:-5px 0 0 -6px;background:#ffa21f;border:2px solid #14181d}
+.hdot.k-mem{background:#2f9e44}.hdot.k-cand{background:#4a7bd0}
+.hcard{position:absolute;z-index:2;width:168px;height:158px;background:#fff;border:1px solid #e3ddd3;border-top:4px solid #ffa21f;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer;overflow:hidden;font-size:13px}
+.hcard:hover,.hcard.sel{box-shadow:0 0 0 3px #e88a00}
+.hcard.k-mem{border-top-color:#2f9e44}.hcard.k-cand{border-top-color:#4a7bd0}
+.hc-top{display:flex;gap:6px;align-items:center;padding:5px 7px}
+.hb{background:#ffa21f;border-radius:50%;min-width:20px;height:20px;display:inline-grid;place-items:center;font-weight:800;font-size:11px}
+.k-mem .hb{background:#2f9e44;color:#fff}.k-cand .hb{background:#4a7bd0;color:#fff}
+.hcard img,.hc-noimg{width:100%;height:66px;object-fit:cover;display:block;background:#f1ece4}
+.hc-noimg{display:grid;place-items:center;font-size:22px}
+.hc-t{font-weight:700;padding:4px 7px 0;line-height:1.25;height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hc-m{padding:2px 7px;color:#6b6f75;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hleg{position:absolute;transform:translateX(-50%);font-size:12px;font-weight:700;color:#c36b00;white-space:nowrap;background:#fff;padding:0 4px}
+.hdrive{position:absolute;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,#d9480f 0 8px,#ffb37a 8px 12px)}
+.hlbl{position:absolute;left:8px;font-size:12px;font-weight:700;color:#6b6f75}
+.hclip{position:absolute;height:19px;border-radius:5px;color:#fff;font-size:11px;line-height:19px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92}
+#htlDetail{max-width:960px;margin:0 auto;padding:0 18px 30px}
+#htlDetail:empty:before{content:"Klicka på ett kort i tidslinjen för att se bilder, anteckningar och klipp.";color:#6b6f75;font-size:14px}
 .pin.off span{background:#c9c4bb;border-color:#888}
 .pin.cand span{background:#9aa3ad;color:#fff;border-color:#555}
 .pin.cand.on span{background:#4a7bd0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1f22;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2000}
+.pin.memp span{background:#2f9e44;color:#fff}
+.tpin{background:none;border:0}
+.tpin img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #ffa21f;box-shadow:0 2px 6px rgba(0,0,0,.45);background:#fff}
+.tpin.mem img{border-color:#2f9e44}
+.tpin b{position:absolute;right:-4px;bottom:-2px;background:#14181d;color:#fff;border-radius:99px;font-size:11px;padding:1px 5px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;place-items:center;z-index:4000;cursor:zoom-out}
+#lb img{max-width:96vw;max-height:94vh;object-fit:contain}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1f22;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5000}
 .toast.show{opacity:1}
-.days:empty{display:none}
-.wp .tm{font-size:15px}
+
 </script>
 
 <!-- Mall: rapportens program för GPX-sammanslagning (körs bara i rapporten på datorn) -->
 <script type="text/plain" id="tplReportJS">
 (function () {
   'use strict';
-  var D = JSON.parse(document.getElementById('fm-data').textContent);
-  var KEY = 'fardminne-merge-' + D.trip.id;
-  var ST = {stops: {}, cands: {}, thr: 10};
-  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) { ST.stops = sv.stops || {}; ST.cands = sv.cands || {}; ST.thr = sv.thr || 10; } } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+  /* ================= Data och tillstånd ================= */
+  const D = JSON.parse(document.getElementById('fm-data').textContent);
+  let X = null;
+  try { const xe = document.getElementById('fm-extra'); if (xe) X = JSON.parse(xe.textContent); } catch (e) {}
+  const ORIGINAL = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const KEY = 'fardminne-merge-' + D.trip.id;
+  let ST = {stops: {}, cands: {}, mems: {}, thr: 10, gap: 20, camOff: {}, wx: {}, view: 'v', zoom: 120, thumbs: true, saved: 0};
+  const loadST = o => { if (o) for (const k in ST) if (o[k] !== undefined) ST[k] = o[k]; };
+  if (X && X.st) loadST(X.st);
+  try { const sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && (sv.saved || 0) >= ((X && X.st && X.st.saved) || 0)) loadST(sv); } catch (e) {}
+  function save() { ST.saved = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+  let dirty = false;
+  window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
-  var T = [], CUM = [], HAS_T = false, M = {}, CANDS = [];
-  var $ = function (id) { return document.getElementById(id); };
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function hav(a, b) { var r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r; var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 12742000 * Math.asin(Math.min(1, Math.sqrt(x))); }
-  function km(m) { return (m >= 100000 ? Math.round(m / 1000) : (m / 1000).toFixed(1).replace('.', ',')) + ' km'; }
-  function dist(m) { return m < 1000 ? Math.round(m) + ' m' : km(m); }
-  function hm(ms) { var min = Math.round(ms / 60000); if (min < 60) return min + ' min'; return Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : ''); }
-  function clock(t) { return new Date(t).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'}); }
-  function dayK(t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function dayName(t) { var s = new Date(t).toLocaleDateString('sv-SE', {weekday: 'long', day: 'numeric', month: 'long'}); return s.charAt(0).toUpperCase() + s.slice(1); }
-  function dayShort(t) { return new Date(t).toLocaleDateString('sv-SE', {weekday: 'short', day: 'numeric', month: 'short'}); }
-  var toastT;
-  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+  const PLACES = {};
+  let T = [], CUM = [], HAS_T = false, M = {}, CANDS = [], CANDS_V = [], PH = [], CL = [], MEMS = [];
+  const STOPS = D.stops.slice().sort((a, b) => a.time - b.time);
 
-  /* ----- val per stopp ----- */
-  function sst(id) { return ST.stops[id] || (ST.stops[id] = {inc: true}); }
-  function cst(c) { return ST.cands[c.key] || (ST.cands[c.key] = {inc: false}); }
-  function title(s) { var o = ST.stops[s.id]; return o && o.title != null ? o.title : s.title; }
-  function ctitle(c) { var o = ST.cands[c.key]; return o && o.title != null ? o.title : (c.place ? c.place : 'Ej markerat stopp ' + clock(c.t)); }
-  function choice(s) { var o = sst(s.id); return o.pos || (s.lat != null ? 'phone' : 'track'); }
+  /* ================= Hjälpfunktioner ================= */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const pad = n => (n < 10 ? '0' : '') + n;
+  const hav = (a, b) => { const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 12742000 * Math.asin(Math.min(1, Math.sqrt(x))); };
+  const km = m => (m >= 100000 ? Math.round(m / 1000) : (m / 1000).toFixed(1).replace('.', ',')) + ' km';
+  const dist = m => m < 1000 ? Math.round(m) + ' m' : km(m);
+  const hm = ms => { const min = Math.round(ms / 60000); if (min < 60) return min + ' min'; return Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : ''); };
+  const dur = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ':' + pad(m) + ':' + pad(x) : m + ':' + pad(x); };
+  const clock = t => new Date(t).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'});
+  const clockS = t => new Date(t).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+  const dayK = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const dayName = t => { const s = new Date(t).toLocaleDateString('sv-SE', {weekday: 'long', day: 'numeric', month: 'long'}); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const dayShort = t => new Date(t).toLocaleDateString('sv-SE', {weekday: 'short', day: 'numeric', month: 'short'});
+  const kmAt = idx => idx == null || !CUM.length ? null : CUM[idx];
+  const kmTxt = idx => { const v = kmAt(idx); return v == null ? '' : 'km ' + Math.round(v / 1000); };
+  let toastT;
+  function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+  function setStatus(h) { $('status').innerHTML = h || ''; }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ================= Val per objekt ================= */
+  const sst = id => ST.stops[id] || (ST.stops[id] = {inc: true});
+  const cst = c => ST.cands[c.key] || (ST.cands[c.key] = {inc: false});
+  const mst = m => ST.mems[m.key] || (ST.mems[m.key] = {});
+  const title = s => { const o = ST.stops[s.id]; return o && o.title != null ? o.title : s.title; };
+  const ctitle = c => { const o = ST.cands[c.key]; return o && o.title != null ? o.title : (PLACES['c:' + c.key] || 'Ej markerat stopp ' + clock(c.t)); };
+  const mtitle = m => { const o = ST.mems[m.key]; return o && o.title != null ? o.title : (PLACES['m:' + m.key] || 'Minne ' + clock(m.start)); };
+  const memInc = m => mst(m).inc !== false;
+  const attachOf = m => { const o = ST.mems[m.key]; return o && o.attach !== undefined ? o.attach : (m.auto || ''); };
+  const choice = s => sst(s.id).pos || (s.lat != null ? 'phone' : 'track');
   function pos(s) {
-    var m = M[s.id];
+    const m = M[s.id];
     if (choice(s) === 'track' && m) return m;
     if (s.lat != null) return {lat: s.lat, lng: s.lng, ele: m ? m.ele : null};
     return m || null;
   }
+  const ptime = p => p.raw == null ? null : p.raw + (ST.camOff[p.cam] || 0) * 60000;
+  const stopThumb = id => { const sec = document.querySelector('main section.stop[data-id="' + id + '"] .ph img'); return sec ? sec.getAttribute('src') : null; };
 
-  /* ----- GPX-inläsning ----- */
+  /* ================= GPX-spår ================= */
   function parseGPX(text) {
-    var x = new DOMParser().parseFromString(text, 'application/xml');
+    const x = new DOMParser().parseFromString(text, 'application/xml');
     if (x.getElementsByTagName('parsererror').length) throw new Error('Filen är inte en giltig GPX');
-    var els = x.getElementsByTagNameNS('*', 'trkpt');
+    let els = x.getElementsByTagNameNS('*', 'trkpt');
     if (!els.length) els = x.getElementsByTagNameNS('*', 'rtept');
-    var out = [];
-    for (var i = 0; i < els.length; i++) {
-      var e = els[i], la = parseFloat(e.getAttribute('lat')), lo = parseFloat(e.getAttribute('lon'));
+    const out = [];
+    for (let i = 0; i < els.length; i++) {
+      const e = els[i], la = parseFloat(e.getAttribute('lat')), lo = parseFloat(e.getAttribute('lon'));
       if (isNaN(la) || isNaN(lo)) continue;
-      var te = e.getElementsByTagNameNS('*', 'time')[0], ee = e.getElementsByTagNameNS('*', 'ele')[0];
-      var t = te ? Date.parse(te.textContent.trim()) : NaN, el = ee ? parseFloat(ee.textContent) : NaN;
+      const te = e.getElementsByTagNameNS('*', 'time')[0], ee = e.getElementsByTagNameNS('*', 'ele')[0];
+      const t = te ? Date.parse(te.textContent.trim()) : NaN, el = ee ? parseFloat(ee.textContent) : NaN;
       out.push({lat: la, lng: lo, t: isNaN(t) ? null : t, ele: isNaN(el) ? null : el});
     }
     return out;
   }
-  function loadFiles(files) {
-    files = [].slice.call(files).filter(function (f) { return /\.gpx$/i.test(f.name) || /gpx|xml/.test(f.type); });
-    if (!files.length) { toast('Välj en .gpx-fil'); return; }
-    Promise.all(files.map(function (f) { return f.text(); })).then(function (texts) {
-      var pts = [];
-      texts.forEach(function (tx, i) { try { pts = pts.concat(parseGPX(tx)); } catch (e) { toast(files[i].name + ': ' + e.message); } });
-      if (!pts.length) { toast('Hittade inga spårpunkter i filen'); return; }
-      T = T.concat(pts);
-      var timed = T.filter(function (p) { return p.t != null; });
-      HAS_T = timed.length >= T.length * 0.9;
-      if (HAS_T) {
-        T = timed.sort(function (a, b) { return a.t - b.t; });
-        T = T.filter(function (p, i) { return i === 0 || p.t !== T[i - 1].t; });
-      }
-      CUM = [0];
-      for (var k = 1; k < T.length; k++) CUM.push(CUM[k - 1] + hav(T[k - 1], T[k]));
-      matchAll(); findCands(); fitted = false;
-      renderAll();
-      toast('✓ ' + T.length.toLocaleString('sv-SE') + ' spårpunkter inlästa');
-      geocodeCands();
-    });
+  function calcTrack() {
+    const timed = T.filter(p => p.t != null);
+    HAS_T = T.length > 0 && timed.length >= T.length * 0.9;
+    if (HAS_T) { T = timed.sort((a, b) => a.t - b.t); T = T.filter((p, i) => i === 0 || p.t !== T[i - 1].t); }
+    CUM = [0];
+    for (let k = 1; k < T.length; k++) CUM.push(CUM[k - 1] + hav(T[k - 1], T[k]));
+    matchAll(); findCands();
   }
-  function clearTrack() { T = []; CUM = []; HAS_T = false; M = {}; CANDS = []; fitted = false; renderAll(); }
-
-  /* ----- matchning ----- */
+  async function addGPX(files) {
+    let pts = [];
+    for (const f of files) { try { pts = pts.concat(parseGPX(await f.text())); } catch (e) { toast(f.name + ': ' + e.message); } }
+    if (!pts.length) { toast('Hittade inga spårpunkter'); return; }
+    T = T.concat(pts); calcTrack(); fitted = false; dirty = true;
+    renderAll(); geocodeQueue();
+    toast('✓ ' + T.length.toLocaleString('sv-SE') + ' spårpunkter inlästa');
+  }
   function nearestTime(t) {
-    var lo = 0, hi = T.length - 1;
-    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (T[mid].t < t) lo = mid; else hi = mid; }
+    let lo = 0, hi = T.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (T[mid].t < t) lo = mid; else hi = mid; }
     return Math.abs(T[lo].t - t) <= Math.abs(T[hi].t - t) ? lo : hi;
   }
-  function nearestDist(p) { var bi = 0, bd = Infinity; for (var i = 0; i < T.length; i++) { var d = hav(p, T[i]); if (d < bd) { bd = d; bi = i; } } return bi; }
+  function nearestDist(p) { let bi = 0, bd = Infinity; for (let i = 0; i < T.length; i++) { const d = hav(p, T[i]); if (d < bd) { bd = d; bi = i; } } return bi; }
+  const inSpan = t => HAS_T && T.length && t >= T[0].t - 1800000 && t <= T[T.length - 1].t + 1800000;
   function matchAll() {
     M = {}; if (!T.length) return;
-    var t0 = T[0].t, t1 = T[T.length - 1].t;
-    D.stops.forEach(function (s) {
-      var idx = null, how = '';
-      if (HAS_T && s.time >= t0 - 1800000 && s.time <= t1 + 1800000) { idx = nearestTime(s.time); how = 'tid'; }
+    STOPS.forEach(s => {
+      let idx = null, how = '';
+      if (inSpan(s.time)) { idx = nearestTime(s.time); how = 'tid'; }
       else if (s.lat != null) { idx = nearestDist(s); how = 'plats'; }
       if (idx == null) return;
-      var p = T[idx];
-      M[s.id] = {idx: idx, lat: p.lat, lng: p.lng, ele: p.ele, how: how, dist: s.lat != null ? hav(s, p) : null};
+      const p = T[idx];
+      M[s.id] = {idx, lat: p.lat, lng: p.lng, ele: p.ele, how, dist: s.lat != null ? hav(s, p) : null};
     });
   }
   function leg(ia, ib) {
     if (ia == null || ib == null || !T.length) return null;
-    if (ib < ia) { var x = ia; ia = ib; ib = x; }
-    var mt = 0;
-    if (HAS_T) for (var k = ia + 1; k <= ib; k++) { var dt = T[k].t - T[k - 1].t, dd = CUM[k] - CUM[k - 1]; if (dt > 0 && dt <= 300000 && dd / (dt / 1000) > 1) mt += dt; }
+    if (ib < ia) { const x = ia; ia = ib; ib = x; }
+    let mt = 0;
+    if (HAS_T) for (let k = ia + 1; k <= ib; k++) { const dt = T[k].t - T[k - 1].t, dd = CUM[k] - CUM[k - 1]; if (dt > 0 && dt <= 300000 && dd / (dt / 1000) > 1) mt += dt; }
     return {d: CUM[ib] - CUM[ia], mt: HAS_T ? mt : null};
   }
   function segments() {
-    var segs = [], cur = [];
-    T.forEach(function (p, i) { if (i && HAS_T && p.t - T[i - 1].t > 1800000 && cur.length) { segs.push(cur); cur = []; } cur.push(p); });
+    const segs = []; let cur = [];
+    T.forEach((p, i) => { if (i && HAS_T && p.t - T[i - 1].t > 1800000 && cur.length) { segs.push(cur); cur = []; } cur.push(p); });
     if (cur.length) segs.push(cur);
     return segs;
   }
-
-  /* ----- glömda stopp: där fordonet stod still ----- */
   function findCands() {
     CANDS = [];
     if (!HAS_T || T.length < 2) return;
-    var thr = Math.max(1, ST.thr) * 60000, i = 0, N = T.length;
+    const thr = Math.max(1, ST.thr) * 60000, N = T.length; let i = 0;
     while (i < N - 1) {
-      var j = i + 1;
+      let j = i + 1;
       while (j < N && hav(T[i], T[j]) < 120) j++;
-      var end = T[j - 1].t, dur = end - T[i].t;
-      if (j - 1 > i && dur >= thr) {
-        var la = 0, lo = 0, n = j - i;
-        for (var k = i; k < j; k++) { la += T[k].lat; lo += T[k].lng; }
-        CANDS.push({key: String(Math.round(T[i].t / 60000)), lat: la / n, lng: lo / n, ele: T[i].ele, t: T[i].t, end: end, dur: dur, idx: i});
+      const end = T[j - 1].t, d = end - T[i].t;
+      if (j - 1 > i && d >= thr) {
+        let la = 0, lo = 0; const n = j - i;
+        for (let k = i; k < j; k++) { la += T[k].lat; lo += T[k].lng; }
+        CANDS.push({key: String(Math.round(T[i].t / 60000)), lat: la / n, lng: lo / n, ele: T[i].ele, t: T[i].t, end, dur: d, idx: i});
         i = j;
       } else i++;
     }
-    CANDS = CANDS.filter(function (c) {
-      return !D.stops.some(function (s) {
-        var nearT = s.time > c.t - 1200000 && s.time < c.end + 1200000;
-        var p = s.lat != null ? s : (M[s.id] || null);
-        return nearT && (!p || hav(p, c) < 500);
+    CANDS = CANDS.filter(c => !STOPS.some(s => {
+      const nearT = s.time > c.t - 1200000 && s.time < c.end + 1200000, p = s.lat != null ? s : (M[s.id] || null);
+      return nearT && (!p || hav(p, c) < 500);
+    }));
+  }
+
+  /* ================= Platsnamn (OpenStreetMap) ================= */
+  let geoBusy = false;
+  async function geocodeQueue() {
+    if (geoBusy) return; geoBusy = true;
+    try {
+      for (;;) {
+        let it = CANDS.find(c => PLACES['c:' + c.key] === undefined), k = it ? 'c:' + it.key : null;
+        if (!it) { it = MEMS.find(m => PLACES['m:' + m.key] === undefined && m.lat != null); k = it ? 'm:' + it.key : null; }
+        if (!it) break;
+        PLACES[k] = null;
+        try {
+          const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=sv&lat=' + it.lat + '&lon=' + it.lng);
+          const j = await r.json(), a = j.address || {};
+          const name = j.name || a.village || a.town || a.city || a.hamlet || a.road, loc = a.village || a.town || a.city || a.municipality;
+          if (name) { PLACES[k] = name + (loc && loc !== name ? ', ' + loc : ''); renderAll(); }
+        } catch (e) { break; }
+        await sleep(1100);
+      }
+    } finally { geoBusy = false; }
+  }
+
+  /* ================= EXIF ur bilder (JPEG och HEIC) ================= */
+  function readTIFF(dv, start) {
+    const le = dv.getUint16(start) === 0x4949;
+    const u16 = o => dv.getUint16(start + o, le), u32 = o => dv.getUint32(start + o, le);
+    if (u16(2) !== 42) return null;
+    const SZ = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8];
+    function ifd(off) {
+      const n = u16(off), o = {};
+      for (let i = 0; i < n; i++) { const e = off + 2 + i * 12, tag = u16(e), type = u16(e + 2), cnt = u32(e + 4); o[tag] = {type, cnt, vo: (SZ[type] || 1) * cnt > 4 ? u32(e + 8) : e + 8}; }
+      return o;
+    }
+    function val(en) {
+      if (!en) return null;
+      const t = en.type, p = start + en.vo, c = en.cnt;
+      if (t === 2) { let s = ''; for (let i = 0; i < c; i++) { const ch = dv.getUint8(p + i); if (!ch) break; s += String.fromCharCode(ch); } return s.trim(); }
+      const out = [];
+      for (let i = 0; i < c; i++) {
+        if (t === 1 || t === 7) out.push(dv.getUint8(p + i));
+        else if (t === 3) out.push(dv.getUint16(p + i * 2, le));
+        else if (t === 4) out.push(dv.getUint32(p + i * 4, le));
+        else if (t === 9) out.push(dv.getInt32(p + i * 4, le));
+        else if (t === 5) out.push(dv.getUint32(p + i * 8, le) / (dv.getUint32(p + i * 8 + 4, le) || 1));
+        else if (t === 10) out.push(dv.getInt32(p + i * 8, le) / (dv.getInt32(p + i * 8 + 4, le) || 1));
+      }
+      return out;
+    }
+    const r = {}, i0 = ifd(u32(4));
+    r.make = val(i0[0x10F]); r.model = val(i0[0x110]);
+    const dt0 = val(i0[0x132]);
+    if (i0[0x8769]) { const ex = ifd(val(i0[0x8769])[0]); r.dto = val(ex[0x9003]) || val(ex[0x9004]); r.off = val(ex[0x9011]) || val(ex[0x9010]); }
+    r.dto = r.dto || dt0;
+    if (i0[0x8825]) {
+      const g = ifd(val(i0[0x8825])[0]), la = val(g[2]), lo = val(g[4]);
+      if (la && lo && la.length === 3 && lo.length === 3) {
+        let lat = la[0] + la[1] / 60 + la[2] / 3600, lng = lo[0] + lo[1] / 60 + lo[2] / 3600;
+        if (val(g[1]) === 'S') lat = -lat;
+        if (val(g[3]) === 'W') lng = -lng;
+        if (lat || lng) { r.lat = lat; r.lng = lng; }
+        const al = val(g[6]); if (al) r.ele = al[0] * ((val(g[5]) || [0])[0] === 1 ? -1 : 1);
+      }
+    }
+    return r;
+  }
+  function exifJPEG(dv) {
+    let o = 2;
+    while (o + 4 < dv.byteLength) {
+      if (dv.getUint8(o) !== 0xFF) return null;
+      const mk = dv.getUint8(o + 1), len = dv.getUint16(o + 2);
+      if (mk === 0xE1 && dv.getUint32(o + 4) === 0x45786966) return readTIFF(dv, o + 10);
+      if (mk === 0xDA) return null;
+      o += 2 + len;
+    }
+    return null;
+  }
+  const str4 = (dv, o) => String.fromCharCode(dv.getUint8(o), dv.getUint8(o + 1), dv.getUint8(o + 2), dv.getUint8(o + 3));
+  function boxAt(dv, o, end) {
+    let size = dv.getUint32(o), hs = 8;
+    const type = str4(dv, o + 4);
+    if (size === 1) { size = Number(dv.getBigUint64(o + 8)); hs = 16; } else if (size === 0) size = end - o;
+    return {type, start: o + hs, end: o + size, size};
+  }
+  function exifHEIF(dv) {
+    let o = 0, meta = null;
+    while (o + 8 <= dv.byteLength) { const b = boxAt(dv, o, dv.byteLength); if (b.type === 'meta') { meta = b; break; } if (b.size < 8) break; o = b.end; }
+    if (!meta) return null;
+    let p = meta.start + 4, exifId = null, iloc = null;
+    while (p + 8 <= meta.end) {
+      const b = boxAt(dv, p, meta.end);
+      if (b.size < 8) break;
+      if (b.type === 'iinf') {
+        const v = dv.getUint8(b.start); let q = b.start + 4;
+        const n = v === 0 ? dv.getUint16(q) : dv.getUint32(q); q += v === 0 ? 2 : 4;
+        for (let i = 0; i < n && q < b.end; i++) {
+          const ib = boxAt(dv, q, b.end), iv = dv.getUint8(ib.start);
+          if (iv >= 2) { let r = ib.start + 4; const id = iv === 2 ? dv.getUint16(r) : dv.getUint32(r); r += (iv === 2 ? 2 : 4) + 2; if (str4(dv, r) === 'Exif') exifId = id; }
+          if (ib.size < 8) break; q = ib.end;
+        }
+      }
+      if (b.type === 'iloc') iloc = b;
+      p = b.end;
+    }
+    if (exifId == null || !iloc) return null;
+    const v = dv.getUint8(iloc.start); let q = iloc.start + 4;
+    const s1 = dv.getUint8(q), s2 = dv.getUint8(q + 1);
+    const offS = s1 >> 4, lenS = s1 & 15, baseS = s2 >> 4, idxS = (v === 1 || v === 2) ? s2 & 15 : 0; q += 2;
+    const rd = n => { let x = 0; if (n === 4) x = dv.getUint32(q); else if (n === 8) x = Number(dv.getBigUint64(q)); else if (n === 2) x = dv.getUint16(q); q += n; return x; };
+    const cnt = v < 2 ? rd(2) : rd(4);
+    for (let i = 0; i < cnt; i++) {
+      const id = v < 2 ? rd(2) : rd(4);
+      if (v === 1 || v === 2) q += 2;
+      q += 2;
+      const base = rd(baseS), ec = rd(2); let first = null;
+      for (let e = 0; e < ec; e++) { if (idxS) rd(idxS); const eo = rd(offS); rd(lenS); if (first === null) first = base + eo; }
+      if (id === exifId && first != null) return readTIFF(dv, first + 4 + dv.getUint32(first));
+    }
+    return null;
+  }
+  async function readImageMeta(f) {
+    const head = new DataView(await f.slice(0, 16).arrayBuffer());
+    if (head.byteLength < 12) return null;
+    if (head.getUint16(0) === 0xFFD8) return exifJPEG(new DataView(await f.slice(0, Math.min(f.size, 1024 * 1024)).arrayBuffer()));
+    if (str4(head, 4) === 'ftyp') return exifHEIF(new DataView(await f.arrayBuffer()));
+    return null;
+  }
+  function exifTime(s, off) {
+    const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(s || '');
+    if (!m) return null;
+    if (off && /^[+-]\d{2}:\d{2}$/.test(off)) { const sg = off[0] === '-' ? -1 : 1; return Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - sg * (+off.slice(1, 3) * 60 + +off.slice(4, 6)) * 60000; }
+    return new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+  }
+  const loadImg = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('kan inte visas')); i.src = url; });
+  function scaled(img, max) {
+    let w = img.naturalWidth, h = img.naturalHeight; const sc = Math.min(1, max / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+  }
+  const toDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+
+  async function addPhotos(files) {
+    let n = 0, gps = 0, noimg = 0;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      if (PH.some(p => p.name === f.name && p.size === f.size)) continue;
+      setStatus('📷 Läser bild ' + (i + 1) + ' av ' + files.length + '…');
+      let meta = null;
+      try { meta = await readImageMeta(f); } catch (e) {}
+      const ph = {id: 'p' + Date.now().toString(36) + i, name: f.name, size: f.size, raw: null, cam: 'Okänd kamera', lat: null, lng: null, ele: null, blob: null, url: null, thumb: null, img: null};
+      if (meta) {
+        ph.raw = exifTime(meta.dto, meta.off);
+        const mk = (meta.make || '').trim(), md = (meta.model || '').trim();
+        ph.cam = (md && mk && md.toLowerCase().startsWith(mk.toLowerCase().split(' ')[0]) ? md : (mk + ' ' + md).trim()) || 'Okänd kamera';
+        if (meta.lat != null) { ph.lat = meta.lat; ph.lng = meta.lng; ph.ele = meta.ele == null ? null : meta.ele; gps++; }
+      }
+      try {
+        const u = URL.createObjectURL(f), img = await loadImg(u);
+        const big = scaled(img, 1600);
+        ph.blob = await new Promise(r => big.toBlob(r, 'image/jpeg', 0.82));
+        ph.thumb = scaled(img, 320).toDataURL('image/jpeg', 0.7);
+        ph.url = URL.createObjectURL(ph.blob);
+        URL.revokeObjectURL(u);
+      } catch (e) { noimg++; }
+      PH.push(ph); n++;
+    }
+    setStatus(''); if (!n) { toast('Bilderna fanns redan'); return; }
+    dirty = true;
+    const noT = PH.filter(p => p.raw == null).length;
+    toast('✓ ' + n + ' bilder inlästa · ' + gps + ' med GPS' + (noT ? ' · ' + noT + ' utan tid' : ''));
+    if (noimg) setStatus('ℹ️ ' + noimg + ' bilder (troligen HEIC) kan inte visas i den här webbläsaren, men tid och plats är inlästa. Öppna rapporten i Safari för att se dem, eller exportera bilderna som JPEG.');
+    renderAll(); geocodeQueue();
+  }
+
+  /* ================= Minnen: gruppera bilder ================= */
+  function buildMems() {
+    const list = PH.filter(p => ptime(p) != null).sort((a, b) => ptime(a) - ptime(b));
+    const gap = Math.max(1, ST.gap) * 60000;
+    MEMS = []; let cur = null;
+    list.forEach(p => {
+      const t = ptime(p);
+      const near = cur && t - cur.end <= gap && !(p.lat != null && cur.n && hav(p, {lat: cur.la / cur.n, lng: cur.lo / cur.n}) > 500);
+      if (!near) { cur = {key: Math.round(t / 1000) + '-' + p.name, photos: [], start: t, end: t, la: 0, lo: 0, n: 0, el: null}; MEMS.push(cur); }
+      cur.photos.push(p); cur.end = t;
+      if (p.lat != null) { cur.la += p.lat; cur.lo += p.lng; cur.n++; if (p.ele != null) cur.el = p.ele; }
+    });
+    MEMS.forEach(m => {
+      m.lat = m.n ? m.la / m.n : null; m.lng = m.n ? m.lo / m.n : null; m.ele = m.el; m.src = m.n ? 'bilderna' : ''; m.idx = null;
+      if (T.length) {
+        const mid = (m.start + m.end) / 2;
+        if (inSpan(mid)) m.idx = nearestTime(mid); else if (m.lat != null) m.idx = nearestDist(m);
+        if (m.idx != null && m.lat == null) { const q = T[m.idx]; m.lat = q.lat; m.lng = q.lng; m.ele = q.ele; m.src = 'spåret'; }
+      }
+      // närmaste stopp i tid: förslag att koppla bilderna dit
+      m.near = STOPS.map(s => {
+        const dt = s.time < m.start ? m.start - s.time : s.time > m.end ? s.time - m.end : 0, p = pos(s);
+        return {s, dt, d: p && m.lat != null ? hav(p, m) : null};
+      }).filter(x => x.dt < 3 * 3600000).sort((a, b) => a.dt - b.dt).slice(0, 4);
+      const a = m.near[0];
+      m.auto = a && a.dt <= 1200000 && (a.d == null || a.d < 500) ? a.s.id : '';
+    });
+  }
+  const attachedTo = stopId => MEMS.filter(m => memInc(m) && attachOf(m) === stopId);
+
+  /* ================= Videoklipp ================= */
+  async function readMP4(file) {
+    const head = async o => {
+      const b = new DataView(await file.slice(o, o + 16).arrayBuffer());
+      if (b.byteLength < 8) return null;
+      let size = b.getUint32(0), hs = 8;
+      const type = str4(b, 4);
+      if (size === 1) { size = Number(b.getBigUint64(8)); hs = 16; } else if (size === 0) size = file.size - o;
+      return {size, type, hs};
+    };
+    let o = 0, moov = null;
+    for (let guard = 0; o < file.size && guard < 200; guard++) {
+      const h = await head(o); if (!h || h.size < 8) break;
+      if (h.type === 'moov') { moov = {o: o + h.hs, len: h.size - h.hs}; break; }
+      o += h.size;
+    }
+    if (!moov || moov.len > 120e6) return null;
+    const dv = new DataView(await file.slice(moov.o, moov.o + moov.len).arrayBuffer());
+    const r = {t: null, dur: null, lat: null, lng: null, keys: {}, gopro: false};
+    const iso = s => { const m = /([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)/.exec(s || ''); if (m) { r.lat = parseFloat(m[1]); r.lng = parseFloat(m[2]); } };
+    const txt = (s, e) => { let x = ''; for (let i = s; i < e; i++) x += String.fromCharCode(dv.getUint8(i)); try { return decodeURIComponent(escape(x)); } catch (er) { return x; } };
+    let keyNames = [];
+    function walk(s, e) {
+      let p = s;
+      while (p + 8 <= e) {
+        const b = boxAt(dv, p, e); if (b.size < 8 || b.end > e) break;
+        if (b.type === 'mvhd') {
+          const v = dv.getUint8(b.start);
+          const cr = v === 1 ? Number(dv.getBigUint64(b.start + 4)) : dv.getUint32(b.start + 4);
+          const ts = v === 1 ? dv.getUint32(b.start + 20) : dv.getUint32(b.start + 12);
+          const du = v === 1 ? Number(dv.getBigUint64(b.start + 24)) : dv.getUint32(b.start + 16);
+          if (cr > 0) r.t = (cr - 2082844800) * 1000;
+          if (ts) r.dur = du / ts;
+        } else if (b.type === 'udta' || b.type === 'moov') walk(b.start, b.end);
+        else if (b.type === 'meta') {
+          const full = str4(dv, b.start + 4) !== 'hdlr';
+          walk(b.start + (full ? 4 : 0), b.end);
+        } else if (b.type === 'keys') {
+          const n = dv.getUint32(b.start + 4); let q = b.start + 8; keyNames = [];
+          for (let i = 0; i < n && q + 8 <= b.end; i++) { const sz = dv.getUint32(q); keyNames.push(txt(q + 8, q + sz)); q += sz; }
+        } else if (b.type === 'ilst') {
+          let q = b.start;
+          while (q + 8 <= b.end) {
+            const it = boxAt(dv, q, b.end); if (it.size < 8) break;
+            const idx = dv.getUint32(q + 4), name = keyNames[idx - 1];
+            const db = boxAt(dv, it.start, it.end);
+            if (name && db.type === 'data') r.keys[name] = txt(db.start + 8, db.end);
+            q = it.end;
+          }
+        } else if (b.type === '©xyz') iso(txt(b.start + 4, b.end));
+        else if (b.type === 'FIRM' || b.type === 'GPMF') r.gopro = true;
+        p = b.end;
+      }
+    }
+    walk(0, dv.byteLength);
+    const k = r.keys;
+    if (k['com.apple.quicktime.creationdate']) { const t = Date.parse(k['com.apple.quicktime.creationdate'].replace(/([+-]\d{2})(\d{2})$/, '$1:$2')); if (!isNaN(t)) { r.t = t; r.apple = true; } }
+    if (k['com.apple.quicktime.location.ISO6709']) iso(k['com.apple.quicktime.location.ISO6709']);
+    r.make = k['com.apple.quicktime.make'] || ''; r.model = k['com.apple.quicktime.model'] || '';
+    return r;
+  }
+  function clipCam(name, info) {
+    if (info && (info.make || info.model)) { const mk = info.make, md = info.model; return md && md.toLowerCase().startsWith(mk.toLowerCase().split(' ')[0]) ? md : (mk + ' ' + md).trim(); }
+    if (/^(GX|GH|GOPR|GP|GL|GS)\w*\.(mp4|360)$/i.test(name) || (info && info.gopro)) return 'GoPro';
+    if (/^DJI_/i.test(name)) return 'DJI';
+    if (/\.insv$/i.test(name) || /^VID_\d{8}_\d{6}_\d{2}_\d{3}/.test(name)) return 'Insta360';
+    if (info && info.apple) return 'iPhone';
+    return 'Videokamera';
+  }
+  async function addClips(files) {
+    let n = 0;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      if (/\.(lrv|thm)$/i.test(f.name) || CL.some(c => c.name === f.name && c.size === f.size)) continue;
+      setStatus('🎬 Läser videoklipp ' + (i + 1) + ' av ' + files.length + '…');
+      let info = null;
+      try { info = await readMP4(f); } catch (e) {}
+      const c = {id: 'v' + Date.now().toString(36) + i, name: f.name, size: f.size, cam: clipCam(f.name, info), raw: null, dur: info && info.dur ? info.dur : 0, lat: info ? info.lat : null, lng: info ? info.lng : null, weak: false};
+      if (info && info.t) c.raw = info.t; else { c.raw = f.lastModified - c.dur * 1000; c.weak = true; }
+      if (c.cam === 'GoPro' && ST.camOff.GoPro === undefined) ST.camOff.GoPro = new Date(c.raw).getTimezoneOffset();
+      CL.push(c); n++;
+    }
+    setStatus(''); if (!n) { toast('Klippen fanns redan'); return; }
+    dirty = true; save(); renderAll();
+    toast('✓ ' + n + ' videoklipp inlästa');
+  }
+  function matchClips(w) {
+    CL.forEach(c => {
+      const s = ptime(c), e = s + (c.dur || 0) * 1000;
+      let best = null, bd = Infinity;
+      w.forEach(p => {
+        const pad2 = (p.kind === 'stop' ? 15 : 10) * 60000, a = p.t - pad2, b = (p.end || p.t) + pad2;
+        if (e >= a && s <= b) { const d = Math.abs((s + e) / 2 - (p.t + (p.end || p.t)) / 2); if (d < bd) { bd = d; best = p; } }
       });
+      c.at = best ? best.key : null; c.prev = null; c.next = null;
+      if (!best) for (const p of w) { if ((p.end || p.t) <= s) c.prev = p; else if (p.t >= e && !c.next) c.next = p; }
+      c.i0 = c.i1 = null;
+      if (T.length && HAS_T && s >= T[0].t - 60000 && s <= T[T.length - 1].t + 60000) { c.i0 = nearestTime(s); c.i1 = nearestTime(e); }
     });
   }
-  var geoQ = false;
-  function geocodeCands() {
-    if (geoQ) return; geoQ = true;
-    var list = CANDS.filter(function (c) { return !c.place; }), k = 0;
-    (function next() {
-      if (k >= list.length) { geoQ = false; return; }
-      var c = list[k++];
-      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=sv&lat=' + c.lat + '&lon=' + c.lng)
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          var a = j.address || {};
-          var name = j.name || a.village || a.town || a.city || a.hamlet || a.road;
-          var loc = a.village || a.town || a.city || a.municipality;
-          if (name) c.place = name + (loc && loc !== name ? ', ' + loc : '');
-          renderLists(); drawMap();
-        })
-        .catch(function () {})
-        .then(function () { setTimeout(next, 1100); });
-    })();
-  }
 
-  /* ----- waypoints i tidsordning ----- */
+  /* ================= Waypoints i tidsordning ================= */
   function wps() {
-    var a = [];
-    D.stops.forEach(function (s) {
+    const a = [];
+    STOPS.forEach(s => {
       if (!sst(s.id).inc) return;
-      var p = pos(s);
-      a.push({kind: 'stop', id: s.id, t: s.time, title: title(s), lat: p ? p.lat : null, lng: p ? p.lng : null, ele: p ? p.ele : null, idx: M[s.id] ? M[s.id].idx : null, note: s.note, tags: s.tags, address: s.address});
+      const p = pos(s);
+      a.push({kind: 'stop', key: 's:' + s.id, id: s.id, n: s.n, t: s.time, end: s.time, title: title(s), lat: p ? p.lat : null, lng: p ? p.lng : null, ele: p ? p.ele : null, idx: M[s.id] ? M[s.id].idx : null, note: s.note, tags: s.tags, address: s.address, thumb: stopThumb(s.id) || (attachedTo(s.id)[0] && attachedTo(s.id)[0].photos.map(x => x.thumb).find(Boolean))});
     });
-    CANDS.forEach(function (c) {
+    MEMS.forEach(m => {
+      if (!memInc(m) || attachOf(m) !== '') return;
+      a.push({kind: 'mem', key: 'm:' + m.key, id: m.key, t: m.start, end: m.end, title: mtitle(m), lat: m.lat, lng: m.lng, ele: m.ele, idx: m.idx, note: m.photos.length + ' bilder', tags: [], address: '', thumb: (m.photos.find(p => p.thumb) || {}).thumb});
+    });
+    CANDS_V.forEach(c => {
       if (!cst(c).inc) return;
-      a.push({kind: 'cand', id: c.key, t: c.t, title: ctitle(c), lat: c.lat, lng: c.lng, ele: c.ele, idx: c.idx, note: 'Stod still ' + hm(c.dur) + ' (' + clock(c.t) + '–' + clock(c.end) + ')', tags: [], address: ''});
+      a.push({kind: 'cand', key: 'c:' + c.key, id: c.key, t: c.t, end: c.end, title: ctitle(c), lat: c.lat, lng: c.lng, ele: c.ele, idx: c.idx, note: 'Stod still ' + hm(c.dur) + ' (' + clock(c.t) + '–' + clock(c.end) + ')', tags: [], address: ''});
     });
-    return a.sort(function (x, y) { return x.t - y.t; });
+    return a.sort((x, y) => x.t - y.t);
   }
-  function legsByKey() {
-    var w = wps(), o = {};
-    for (var i = 1; i < w.length; i++) { var l = leg(w[i - 1].idx, w[i].idx); if (l) o[w[i].kind + w[i].id] = {l: l, from: w[i - 1]}; }
-    return o;
+  function legMap(w) { const o = {}; for (let i = 1; i < w.length; i++) { const l = leg(w[i - 1].idx, w[i].idx); if (l) o[w[i].key] = {l, from: w[i - 1]}; } return o; }
+
+  /* ================= Väder (Open-Meteo) ================= */
+  const WMO = {0: ['☀️', 'Klart'], 1: ['🌤️', 'Mest klart'], 2: ['⛅', 'Halvklart'], 3: ['☁️', 'Mulet'], 45: ['🌫️', 'Dimma'], 48: ['🌫️', 'Rimfrostdimma'], 51: ['🌦️', 'Lätt duggregn'], 53: ['🌦️', 'Duggregn'], 55: ['🌧️', 'Kraftigt duggregn'], 56: ['🌧️', 'Underkylt duggregn'], 57: ['🌧️', 'Underkylt duggregn'], 61: ['🌦️', 'Lätt regn'], 63: ['🌧️', 'Regn'], 65: ['🌧️', 'Kraftigt regn'], 66: ['🌧️', 'Underkylt regn'], 67: ['🌧️', 'Underkylt regn'], 71: ['🌨️', 'Lätt snöfall'], 73: ['🌨️', 'Snöfall'], 75: ['❄️', 'Kraftigt snöfall'], 77: ['🌨️', 'Snökorn'], 80: ['🌦️', 'Regnskurar'], 81: ['🌧️', 'Regnskurar'], 82: ['⛈️', 'Kraftiga skurar'], 85: ['🌨️', 'Snöbyar'], 86: ['🌨️', 'Snöbyar'], 95: ['⛈️', 'Åska'], 96: ['⛈️', 'Åska med hagel'], 99: ['⛈️', 'Åska med hagel']};
+  function wxTxt(key, short) {
+    const o = ST.wx[key]; if (!o || o.t == null) return '';
+    const w = WMO[o.c] || ['🌡️', ''];
+    return w[0] + ' ' + Math.round(o.t) + '°C' + (short ? '' : (w[1] ? ' ' + w[1].toLowerCase() : '') + ', ' + Math.round(o.w) + ' m/s' + (o.p > 0 ? ', ' + o.p + ' mm' : ''));
+  }
+  async function fetchWeather(btn) {
+    const w = wps().filter(p => p.lat != null);
+    if (!w.length) { toast('Inga waypoints med position'); return; }
+    btn.disabled = true; const cache = {}; let ok = 0, n = 0;
+    for (const p of w) {
+      setStatus('🌦 Hämtar väder ' + (++n) + ' av ' + w.length + '…');
+      const date = new Date(p.t).toISOString().slice(0, 10), ck = p.lat.toFixed(2) + ',' + p.lng.toFixed(2) + ',' + date;
+      try {
+        if (!cache[ck]) {
+          const base = Date.now() - p.t > 6 * 864e5 ? 'https://archive-api.open-meteo.com/v1/archive' : 'https://api.open-meteo.com/v1/forecast';
+          const r = await fetch(base + '?latitude=' + p.lat.toFixed(3) + '&longitude=' + p.lng.toFixed(3) + '&start_date=' + date + '&end_date=' + date + '&hourly=temperature_2m,weather_code,wind_speed_10m,precipitation&timezone=UTC&wind_speed_unit=ms');
+          if (!r.ok) throw new Error(r.status);
+          cache[ck] = await r.json();
+        }
+        const H = cache[ck].hourly, hr = new Date(Math.round(p.t / 3600000) * 3600000).toISOString().slice(0, 13);
+        let i = H.time.findIndex(x => x.slice(0, 13) === hr); if (i < 0) i = Math.min(H.time.length - 1, new Date(p.t).getUTCHours());
+        ST.wx[p.key] = {t: H.temperature_2m[i], c: H.weather_code[i], w: H.wind_speed_10m[i], p: H.precipitation[i]}; ok++;
+      } catch (e) {}
+    }
+    btn.disabled = false; setStatus(''); save(); renderAll();
+    toast(ok ? '✓ Väder hämtat för ' + ok + ' platser' : 'Kunde inte hämta väder – kräver internet');
   }
 
-  /* ----- karta ----- */
-  var map = null, Lt, Ls, Lc, fitted = false;
+  /* ================= Karta ================= */
+  let map = null, Lt, Ls, fitted = false;
   function initMap() {
-    var el = $('map');
+    const el = $('map');
     if (!window.L) { el.style.display = 'none'; return; }
     map = L.map(el);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
-    Lt = L.layerGroup().addTo(map); Ls = L.layerGroup().addTo(map); Lc = L.layerGroup().addTo(map);
+    Lt = L.layerGroup().addTo(map); Ls = L.layerGroup().addTo(map);
     map.setView([62.5, 16], 5);
   }
-  function icon(txt, cls) { return L.divIcon({className: 'pin ' + (cls || ''), html: '<span>' + txt + '</span>', iconSize: [26, 26], iconAnchor: [13, 13]}); }
-  function jump(id) { var el = $(id); if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.style.outline = '2px solid #e88a00'; setTimeout(function () { el.style.outline = ''; }, 1500); } }
+  const icon = (txt, cls) => L.divIcon({className: 'pin ' + (cls || ''), html: '<span>' + txt + '</span>', iconSize: [26, 26], iconAnchor: [13, 13]});
+  const thumbIcon = (src, label, cls) => L.divIcon({className: 'tpin ' + (cls || ''), html: '<img src="' + src + '" alt=""><b>' + label + '</b>', iconSize: [48, 48], iconAnchor: [24, 24]});
   function drawMap() {
     if (!map) return;
-    Lt.clearLayers(); Ls.clearLayers(); Lc.clearLayers();
-    var b = [];
+    Lt.clearLayers(); Ls.clearLayers();
+    const b = [], w = wps();
     if (T.length) {
-      segments().forEach(function (sg) { var ll = sg.map(function (p) { return [p.lat, p.lng]; }); L.polyline(ll, {color: '#d9480f', weight: 4, opacity: .85}).addTo(Lt); b = b.concat([ll[0], ll[ll.length - 1]]); });
-      var la = T.map(function (p) { return p.lat; }), lo = T.map(function (p) { return p.lng; });
-      b.push([Math.min.apply(null, la), Math.min.apply(null, lo)], [Math.max.apply(null, la), Math.max.apply(null, lo)]);
+      segments().forEach(sg => { const ll = sg.map(p => [p.lat, p.lng]); L.polyline(ll, {color: '#d9480f', weight: 4, opacity: .85}).addTo(Lt); });
+      let a = 90, c = 180, d = -90, e = -180; T.forEach(p => { a = Math.min(a, p.lat); d = Math.max(d, p.lat); c = Math.min(c, p.lng); e = Math.max(e, p.lng); });
+      b.push([a, c], [d, e]);
     } else {
-      var w = wps().filter(function (p) { return p.lat != null; }).map(function (p) { return [p.lat, p.lng]; });
-      if (w.length > 1) L.polyline(w, {color: '#e88a00', weight: 3, dashArray: '6 8'}).addTo(Lt);
+      const ll = w.filter(p => p.lat != null).map(p => [p.lat, p.lng]);
+      if (ll.length > 1) L.polyline(ll, {color: '#e88a00', weight: 3, dashArray: '6 8'}).addTo(Lt);
     }
-    D.stops.forEach(function (s) {
-      var p = pos(s); if (!p) return;
-      var on = sst(s.id).inc;
-      L.marker([p.lat, p.lng], {icon: icon(s.n, on ? '' : 'off'), zIndexOffset: on ? 1000 : 0}).bindTooltip(s.n + '. ' + esc(title(s)) + ' · ' + clock(s.time)).on('click', function () { jump('w-' + s.id); }).addTo(Ls);
+    STOPS.forEach(s => {
+      const p = pos(s); if (!p) return;
+      const on = sst(s.id).inc, th = on && ST.thumbs ? (stopThumb(s.id) || ((attachedTo(s.id)[0] || {photos: []}).photos.map(x => x.thumb).find(Boolean))) : null;
+      L.marker([p.lat, p.lng], {icon: th ? thumbIcon(th, s.n) : icon(s.n, on ? '' : 'off'), zIndexOffset: on ? 1000 : 0})
+        .bindTooltip(s.n + '. ' + esc(title(s)) + ' · ' + clock(s.time)).on('click', () => jumpTo('s:' + s.id)).addTo(Ls);
       b.push([p.lat, p.lng]);
     });
-    CANDS.forEach(function (c) {
-      var on = cst(c).inc;
-      L.marker([c.lat, c.lng], {icon: icon('+', 'cand' + (on ? ' on' : '')), zIndexOffset: on ? 900 : 0}).bindTooltip(esc(ctitle(c)) + ' · ' + clock(c.t) + ' (' + hm(c.dur) + ')').on('click', function () { jump('c-' + c.key); }).addTo(Lc);
+    w.filter(p => p.kind !== 'stop' && p.lat != null).forEach(p => {
+      const ic = p.kind === 'mem' ? (ST.thumbs && p.thumb ? thumbIcon(p.thumb, '📷', 'mem') : icon('📷', 'memp')) : icon('+', 'cand on');
+      L.marker([p.lat, p.lng], {icon: ic, zIndexOffset: 900}).bindTooltip(esc(p.title) + ' · ' + clock(p.t)).on('click', () => jumpTo(p.key)).addTo(Ls);
+      b.push([p.lat, p.lng]);
     });
+    CANDS_V.filter(c => !cst(c).inc).forEach(c => L.marker([c.lat, c.lng], {icon: icon('+', 'cand')}).bindTooltip('Förslag: ' + esc(ctitle(c)) + ' · ' + clock(c.t) + ' (' + hm(c.dur) + ')').on('click', () => { const el = $('c-' + c.key); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); }).addTo(Ls));
     if (!fitted && b.length) { map.fitBounds(b, {padding: [30, 30], maxZoom: 14}); fitted = true; }
   }
 
-  /* ----- statistik och höjdprofil ----- */
-  function renderStats() {
-    var box = $('stats'), days = $('days'), pw = $('profwrap');
-    if (!T.length) { box.innerHTML = ''; days.innerHTML = ''; pw.hidden = true; return; }
-    var tot = CUM[CUM.length - 1], all = leg(0, T.length - 1), cards = [['Sträcka', km(tot)]];
-    if (HAS_T) {
-      cards.push(['Körtid', hm(all.mt)], ['Total tid', hm(T[T.length - 1].t - T[0].t)]);
-      if (all.mt > 0) cards.push(['Snittfart i rörelse', Math.round(tot / 1000 / (all.mt / 3600000)) + ' km/h']);
-      var sp = [];
-      for (var k = 1; k < T.length; k++) { var dt = (T[k].t - T[k - 1].t) / 1000; if (dt >= 2 && dt <= 120) sp.push((CUM[k] - CUM[k - 1]) / dt * 3.6); }
-      if (sp.length > 20) { sp.sort(function (a, b) { return a - b; }); cards.push(['Toppfart (ca)', Math.round(sp[Math.floor(sp.length * 0.98)]) + ' km/h']); }
-    }
-    var el = T.filter(function (p) { return p.ele != null; }).map(function (p) { return p.ele; });
-    if (el.length > 10) {
-      var gain = 0, ref = el[0];
-      el.forEach(function (e) { if (e - ref >= 5) { gain += e - ref; ref = e; } else if (ref - e >= 5) ref = e; });
-      cards.push(['Högsta punkt', Math.round(Math.max.apply(null, el)) + ' m ö.h.'], ['Lägsta punkt', Math.round(Math.min.apply(null, el)) + ' m ö.h.'], ['Total stigning', Math.round(gain) + ' m']);
-    }
-    var w = wps(); cards.push(['Waypoints', String(w.length)]);
-    box.innerHTML = cards.map(function (c) { return '<div class="stat"><b>' + c[1] + '</b><span>' + c[0] + '</span></div>'; }).join('');
-    var per = perDay();
-    days.innerHTML = per.length > 1 ? per.map(function (d) { return '<tr><td>' + d.name + '</td><td>' + km(d.d) + (d.mt != null ? ' · ' + hm(d.mt) + ' körtid' : '') + '</td></tr>'; }).join('') : '';
-    renderProfile(el.length > 10);
-  }
+  /* ================= Panel: statistik, kameror och listor ================= */
   function perDay() {
     if (!HAS_T) return [];
-    var o = [], cur = null;
-    for (var k = 0; k < T.length; k++) {
-      var dk = dayK(T[k].t);
-      if (!cur || cur.k !== dk) { cur = {k: dk, name: dayName(T[k].t), a: k, b: k}; o.push(cur); } else cur.b = k;
-    }
-    return o.map(function (d) { var l = leg(d.a, d.b); return {name: d.name, d: l.d, mt: l.mt}; });
+    const o = []; let cur = null;
+    for (let k = 0; k < T.length; k++) { const dk = dayK(T[k].t); if (!cur || cur.k !== dk) { cur = {k: dk, name: dayName(T[k].t), a: k, b: k}; o.push(cur); } else cur.b = k; }
+    return o.map(d => { const l = leg(d.a, d.b); return {name: d.name, d: l.d, mt: l.mt}; });
   }
-  function renderProfile(ok) {
-    var pw = $('profwrap'); pw.hidden = !ok; if (!ok) return;
-    var tot = CUM[CUM.length - 1] || 1, step = Math.max(1, Math.floor(T.length / 900)), pts = [], mn = Infinity, mx = -Infinity;
-    for (var k = 0; k < T.length; k += step) if (T[k].ele != null) { pts.push([CUM[k] / tot * 1000, T[k].ele]); mn = Math.min(mn, T[k].ele); mx = Math.max(mx, T[k].ele); }
-    var rng = Math.max(20, mx - mn), Y = function (e) { return 145 - (e - mn) / rng * 130; };
-    var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' ');
-    var marks = wps().filter(function (p) { return p.idx != null; }).map(function (p) { var x = (CUM[p.idx] / tot * 1000).toFixed(1); return '<line x1="' + x + '" x2="' + x + '" y1="0" y2="150" stroke="' + (p.kind === 'stop' ? '#e88a00' : '#4a7bd0') + '" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".8"/>'; }).join('');
+  function renderStats(w) {
+    const cards = [];
+    if (T.length) {
+      const tot = CUM[CUM.length - 1], all = leg(0, T.length - 1);
+      cards.push(['Sträcka', km(tot)]);
+      if (HAS_T) {
+        cards.push(['Körtid', hm(all.mt)], ['Total tid', hm(T[T.length - 1].t - T[0].t)]);
+        if (all.mt > 0) cards.push(['Snittfart i rörelse', Math.round(tot / 1000 / (all.mt / 3600000)) + ' km/h']);
+        const sp = [];
+        for (let k = 1; k < T.length; k++) { const dt = (T[k].t - T[k - 1].t) / 1000; if (dt >= 2 && dt <= 120) sp.push((CUM[k] - CUM[k - 1]) / dt * 3.6); }
+        if (sp.length > 20) { sp.sort((a, b) => a - b); cards.push(['Toppfart (ca)', Math.round(sp[Math.floor(sp.length * 0.98)]) + ' km/h']); }
+      }
+      const el = T.filter(p => p.ele != null).map(p => p.ele);
+      if (el.length > 10) {
+        let gain = 0, ref = el[0];
+        el.forEach(e => { if (e - ref >= 5) { gain += e - ref; ref = e; } else if (ref - e >= 5) ref = e; });
+        cards.push(['Högsta punkt', Math.round(Math.max(...el)) + ' m ö.h.'], ['Total stigning', Math.round(gain) + ' m']);
+      }
+      renderProfile(el.length > 10, w);
+    } else renderProfile(false, w);
+    cards.push(['Waypoints', String(w.length)]);
+    if (PH.length) cards.push(['Bilder', String(PH.length)]);
+    if (CL.length) cards.push(['Videoklipp', CL.length + ' st · ' + dur(CL.reduce((a, c) => a + (c.dur || 0), 0))]);
+    $('stats').innerHTML = cards.map(c => '<div class="stat"><b>' + c[1] + '</b><span>' + c[0] + '</span></div>').join('');
+    const per = perDay();
+    $('days').innerHTML = per.length > 1 ? per.map(d => '<tr><td>' + d.name + '</td><td>' + km(d.d) + (d.mt != null ? ' · ' + hm(d.mt) + ' körtid' : '') + '</td></tr>').join('') : '';
+  }
+  function renderProfile(ok, w) {
+    const pw = $('profwrap'); pw.hidden = !ok; if (!ok) return;
+    const tot = CUM[CUM.length - 1] || 1, step = Math.max(1, Math.floor(T.length / 900)), pts = []; let mn = Infinity, mx = -Infinity;
+    for (let k = 0; k < T.length; k += step) if (T[k].ele != null) { pts.push([CUM[k] / tot * 1000, T[k].ele]); mn = Math.min(mn, T[k].ele); mx = Math.max(mx, T[k].ele); }
+    const rng = Math.max(20, mx - mn), Y = e => 145 - (e - mn) / rng * 130;
+    const line = pts.map(p => p[0].toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+    const marks = w.filter(p => p.idx != null).map(p => { const x = (CUM[p.idx] / tot * 1000).toFixed(1); return '<line x1="' + x + '" x2="' + x + '" y1="0" y2="150" stroke="' + (p.kind === 'stop' ? '#e88a00' : p.kind === 'mem' ? '#2f9e44' : '#4a7bd0') + '" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".8"/>'; }).join('');
     $('prof').innerHTML = '<polygon points="0,150 ' + line + ' 1000,150" fill="#ffe2b8"/><polyline points="' + line + '" fill="none" stroke="#d9480f" stroke-width="2" vector-effect="non-scaling-stroke"/>' + marks;
-    $('proflbl').innerHTML = '<span>0 km · ' + Math.round(mn) + '–' + Math.round(mx) + ' m ö.h.</span><span>Lodräta streck = waypoints</span><span>' + km(tot) + '</span>';
+    $('proflbl').innerHTML = '<span>0 km · ' + Math.round(mn) + '–' + Math.round(mx) + ' m ö.h.</span><span>Streck: 🟧 stopp 🟩 minnen 🟦 föreslagna</span><span>' + km(tot) + '</span>';
   }
-
-  /* ----- listor ----- */
-  function renderLists() {
-    var L1 = legsByKey(), h = '';
-    D.stops.forEach(function (s) {
-      var o = sst(s.id), m = M[s.id], c = choice(s), lg = L1['stop' + s.id], sub = '';
-      if (s.lat != null && m) {
-        sub = '<label><input type="radio" name="p-' + s.id + '" data-pos="' + s.id + '" value="phone"' + (c === 'phone' ? ' checked' : '') + '> Mobilens position</label>' +
-              '<label><input type="radio" name="p-' + s.id + '" data-pos="' + s.id + '" value="track"' + (c === 'track' ? ' checked' : '') + '> Spårets position (' + dist(m.dist) + ' bort)</label>' +
-              (m.how === 'tid' && m.dist > 2000 ? '<span class="warn">⚠️ Spåret var långt bort vid den tiden – kontrollera stoppets tid</span>' : '');
-      } else if (m) sub = '<span>📍 Position från spåret (matchad på ' + m.how + ')</span>';
-      else if (s.lat != null) sub = '<span>📍 Mobilens position' + (T.length ? ' – utanför spåret' : '') + '</span>';
-      else sub = '<span class="warn">⚠️ Ingen position</span>';
+  function renderCams() {
+    const g = {};
+    PH.forEach(p => { (g[p.cam] = g[p.cam] || {ph: 0, cl: 0}).ph++; });
+    CL.forEach(c => { (g[c.cam] = g[c.cam] || {ph: 0, cl: 0}).cl++; });
+    const names = Object.keys(g);
+    $('camBox').hidden = !names.length;
+    $('camList').innerHTML = names.map(n => '<tr><td><b>' + esc(n) + '</b></td><td>' + [g[n].ph ? g[n].ph + ' bilder' : '', g[n].cl ? g[n].cl + ' klipp' : ''].filter(Boolean).join(' · ') + '</td><td><input type="number" step="1" data-cam="' + esc(n) + '" value="' + (ST.camOff[n] || 0) + '"> min' + (n === 'GoPro' ? ' <span class="hint">GoPro sparar lokal tid – justerat automatiskt</span>' : '') + '</td></tr>').join('');
+    const noT = PH.filter(p => p.raw == null).length;
+    $('camNote').innerHTML = noT ? '⚠️ ' + noT + ' bilder saknar tidsinformation och kan inte placeras (t.ex. skärmdumpar eller bilder sparade från sociala medier).' : '';
+  }
+  function posRadios(s, m, c) {
+    if (s.lat != null && m) return '<label><input type="radio" name="p-' + s.id + '" data-pos="' + s.id + '" value="phone"' + (c === 'phone' ? ' checked' : '') + '> Mobilens position</label><label><input type="radio" name="p-' + s.id + '" data-pos="' + s.id + '" value="track"' + (c === 'track' ? ' checked' : '') + '> Spårets position (' + dist(m.dist) + ' bort)</label>' + (m.how === 'tid' && m.dist > 2000 ? '<span class="warn">⚠️ Spåret var långt bort vid den tiden – kontrollera stoppets tid</span>' : '');
+    if (m) return '<span>📍 Position från spåret (matchad på ' + m.how + ')</span>';
+    if (s.lat != null) return '<span>📍 Mobilens position' + (T.length ? ' – utanför spåret' : '') + '</span>';
+    return '<span class="warn">⚠️ Ingen position</span>';
+  }
+  const legHtml = lg => lg ? '<div class="leg">↳ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' körtid' : '') + ' från ' + esc(lg.from.title) + '</div>' : '';
+  function renderLists(w, LG) {
+    let h = '';
+    STOPS.forEach(s => {
+      const o = sst(s.id), m = M[s.id], key = 's:' + s.id, att = attachedTo(s.id).reduce((a, x) => a + x.photos.length, 0);
+      const extra = [kmTxt(m ? m.idx : null), wxTxt(key), att ? '📷 +' + att + ' bilder från kameran' : ''].filter(Boolean).join(' · ');
       h += '<div class="wp' + (o.inc ? '' : ' off') + '" id="w-' + s.id + '"><label class="inc" title="Ta med"><input type="checkbox" data-inc="' + s.id + '"' + (o.inc ? ' checked' : '') + '><span class="n">' + s.n + '</span></label>' +
         '<div class="main"><div class="top"><span class="tm">' + dayShort(s.time) + ' ' + clock(s.time) + '</span><input class="ti" data-title="' + s.id + '" value="' + esc(title(s)) + '"></div>' +
-        '<div class="sub">' + sub + '</div>' +
-        (lg && o.inc ? '<div class="leg">↳ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' körtid' : '') + ' från ' + esc(lg.from.title) + '</div>' : '') + '</div></div>';
+        '<div class="sub">' + posRadios(s, m, choice(s)) + '</div>' + (extra ? '<div class="sub">' + extra + '</div>' : '') + (o.inc ? legHtml(LG[key]) : '') + '</div></div>';
     });
     $('wpList').innerHTML = h || '<p class="hint">Inga stopp i resan.</p>';
-    var ch = '';
-    CANDS.forEach(function (c) {
-      var o = cst(c), lg = L1['cand' + c.key];
-      ch += '<div class="wp cand' + (o.inc ? ' on' : ' off') + '" id="c-' + c.key + '"><label class="inc" title="Lägg till som waypoint"><input type="checkbox" data-cinc="' + c.key + '"' + (o.inc ? ' checked' : '') + '><span class="n">+</span></label>' +
-        '<div class="main"><div class="top"><span class="tm">' + dayShort(c.t) + ' ' + clock(c.t) + '–' + clock(c.end) + '</span><input class="ti" data-ctitle="' + c.key + '" value="' + esc(ctitle(c)) + '"></div>' +
-        '<div class="sub"><span>⏸ Stod still ' + hm(c.dur) + '</span><a href="https://www.google.com/maps/search/?api=1&query=' + c.lat.toFixed(6) + ',' + c.lng.toFixed(6) + '" target="_blank">Visa i Google Maps</a></div>' +
-        (lg && o.inc ? '<div class="leg">↳ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' körtid' : '') + ' från ' + esc(lg.from.title) + '</div>' : '') + '</div></div>';
+    $('wpCount').textContent = STOPS.length;
+
+    let mh = '';
+    MEMS.forEach(m => {
+      const o = mst(m), inc = memInc(m), at = attachOf(m), key = 'm:' + m.key;
+      const opts = '<option value=""' + (at === '' ? ' selected' : '') + '>Eget minne</option>' + m.near.map(x => '<option value="' + x.s.id + '"' + (at === x.s.id ? ' selected' : '') + '>Stopp ' + x.s.n + ' · ' + esc(title(x.s)) + ' (' + (x.dt ? hm(x.dt) + ' ifrån' : 'samtidigt') + (x.d != null ? ', ' + dist(x.d) : '') + ')</option>').join('');
+      const thumbs = m.photos.slice(0, 10).map(p => p.thumb ? '<img src="' + p.thumb + '" data-full="' + (p.url || p.thumb) + '" alt="">' : '<span class="nothumb" title="' + esc(p.name) + '">HEIC</span>').join('') + (m.photos.length > 10 ? '<span class="more">+' + (m.photos.length - 10) + '</span>' : '');
+      const posT = m.lat == null ? '<span class="warn">⚠️ Ingen position – läs in GPX-spåret så placeras minnet på rutten</span>' : '📍 Position från ' + m.src;
+      const extra = [posT, kmTxt(m.idx), at === '' ? wxTxt(key) : ''].filter(Boolean).join(' · ');
+      mh += '<div class="wp memr' + (inc ? '' : ' off') + '" id="mr-' + m.key + '"><label class="inc"><input type="checkbox" data-minc="' + m.key + '"' + (inc ? ' checked' : '') + '><span class="n mem">📷</span></label>' +
+        '<div class="main"><div class="top"><span class="tm">' + dayShort(m.start) + ' ' + clock(m.start) + (m.end - m.start > 60000 ? '–' + clock(m.end) : '') + ' · ' + m.photos.length + ' bild' + (m.photos.length > 1 ? 'er' : '') + '</span>' +
+        (at === '' ? '<input class="ti" data-mtitle="' + m.key + '" value="' + esc(mtitle(m)) + '">' : '<span class="attached">→ läggs till i stopp ' + (STOPS.find(s => s.id === at) || {}).n + '</span>') + '</div>' +
+        '<div class="strip">' + thumbs + '</div><div class="sub">' + extra + '</div>' +
+        '<div class="sub"><label>Lägg till i: <select data-attach="' + m.key + '">' + opts + '</select></label></div>' + (inc && at === '' ? legHtml(LG[key]) : '') + '</div></div>';
     });
-    $('candList').innerHTML = !T.length ? '<p class="hint">Läs in ett GPX-spår för att hitta platser där du stod still utan att trycka STOPP.</p>'
-      : !HAS_T ? '<p class="hint">Spåret saknar tidsstämplar, så glömda stopp kan inte hittas.</p>'
-      : (ch || '<p class="hint">Inga andra stillastående perioder hittades. Prova en kortare minsta tid.</p>');
-    document.querySelectorAll('main .stop[data-id]').forEach(function (el) { el.classList.toggle('off', !sst(el.dataset.id).inc); });
+    $('memList').innerHTML = PH.length ? (mh || '<p class="hint">Inga bilder med tidsinformation.</p>') : '<p class="hint">Dra in bilder från telefonen eller kameran. Bilder tagna nära varandra blir ett minne. Bilder med GPS hamnar på rätt plats, och bilder utan GPS placeras på spåret efter klockslag.</p>';
+    $('memCount').textContent = MEMS.length;
+
+    let ch = '';
+    CANDS_V.forEach(c => {
+      const o = cst(c), key = 'c:' + c.key;
+      ch += '<div class="wp cand' + (o.inc ? ' on' : ' off') + '" id="c-' + c.key + '"><label class="inc"><input type="checkbox" data-cinc="' + c.key + '"' + (o.inc ? ' checked' : '') + '><span class="n">+</span></label>' +
+        '<div class="main"><div class="top"><span class="tm">' + dayShort(c.t) + ' ' + clock(c.t) + '–' + clock(c.end) + '</span><input class="ti" data-ctitle="' + c.key + '" value="' + esc(ctitle(c)) + '"></div>' +
+        '<div class="sub"><span>⏸ Stod still ' + hm(c.dur) + '</span><span>' + kmTxt(c.idx) + '</span>' + (o.inc ? '<span>' + wxTxt(key) + '</span>' : '') + '<a href="https://www.google.com/maps/search/?api=1&query=' + c.lat.toFixed(6) + ',' + c.lng.toFixed(6) + '" target="_blank">Visa i Google Maps</a></div>' + (o.inc ? legHtml(LG[key]) : '') + '</div></div>';
+    });
+    $('candList').innerHTML = !T.length ? '<p class="hint">Läs in ett GPX-spår för att hitta platser där du stod still utan att trycka STOPP.</p>' : !HAS_T ? '<p class="hint">Spåret saknar tidsstämplar, så glömda stopp kan inte hittas.</p>' : (ch || '<p class="hint">Inga andra stillastående perioder hittades. Prova en kortare minsta tid.</p>');
+    $('candCount').textContent = CANDS_V.length;
+
+    const WK = {}; w.forEach(p => { WK[p.key] = p; });
+    const cl = CL.slice().sort((a, b) => ptime(a) - ptime(b));
+    $('clipList').innerHTML = cl.length ? '<table class="clips"><tr><th>Fil</th><th>Kamera</th><th>Tid</th><th>Längd</th><th>Var</th></tr>' + cl.map(c => {
+      const s = ptime(c);
+      return '<tr><td>' + esc(c.name) + '</td><td><span class="dot" style="background:' + camColor(c.cam) + '"></span>' + esc(c.cam) + '</td><td>' + dayShort(s) + ' ' + clockS(s) + (c.weak ? ' <span class="warn" title="Tiden kommer från filens datum">≈</span>' : '') + '</td><td>' + dur(c.dur) + '</td><td>' + esc(clipPlace(c, WK)) + '</td></tr>';
+    }).join('') + '</table>' : '<p class="hint">Dra in videoklipp (GoPro, mobil, drönare …), så visas var och när varje klipp spelades in och vilket stopp det hör till. Själva filerna läses bara, de laddas inte upp eller kopieras.</p>';
+    $('clipCount').textContent = CL.length;
+
+    document.querySelectorAll('main .stop[data-id]').forEach(el => el.classList.toggle('off', !sst(el.dataset.id).inc));
   }
-  var busy = false;
-  function renderAll() {
-    if (busy) return; busy = true;
-    try { doRender(); } finally { busy = false; }
+  function clipPlace(c, WK) {
+    const k = c.i0 != null ? ' · km ' + Math.round(CUM[c.i0] / 1000) + (c.i1 != null && c.i1 !== c.i0 ? '–' + Math.round(CUM[c.i1] / 1000) : '') : '';
+    if (c.at && WK[c.at]) return '📍 Vid ' + (WK[c.at].n ? WK[c.at].n + '. ' : '') + WK[c.at].title + k;
+    if (c.prev || c.next) return '🏍 Körning ' + (c.prev ? c.prev.title : 'start') + ' → ' + (c.next ? c.next.title : 'slut') + k;
+    return k ? k.slice(3) : '';
   }
-  function doRender() {
-    $('trkHint').innerHTML = T.length ? (HAS_T ? '✓ Spåret är inläst och stoppen är matchade på klockslag.' : '⚠️ Spåret saknar tider – stoppen kopplas till närmaste punkt på vägen.') + ' <button class="btn" id="clr">Rensa spår</button>' : '';
-    $('drop').hidden = !!T.length;
-    renderStats(); renderLists(); drawMap();
+  const CAMC = ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#f08c00', '#0c8599', '#c2255c', '#5c940d'];
+  const camColor = n => { let h = 0; for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0; return CAMC[h % CAMC.length]; };
+
+  /* ================= Tidslinje: lodrät ================= */
+  let STATIC = null;
+  function photoTag(p) { return p.thumb || p.url ? '<img src="' + (p.thumb || p.url) + '" data-full="' + (p.url || p.thumb) + '" loading="lazy" alt="">' : '<div class="noimg">📷 ' + esc(p.name) + '<br><small>Kan inte visas i den här webbläsaren (HEIC)</small></div>'; }
+  function clipsAt(key) { return CL.filter(c => c.at === key).sort((a, b) => ptime(a) - ptime(b)); }
+  function clipLines(list) { return list.length ? '<div class="vclips">' + list.map(c => '<div>🎬 <b>' + esc(c.name) + '</b> · ' + clockS(ptime(c)) + ' · ' + dur(c.dur) + ' <span class="hint">' + esc(c.cam) + '</span></div>').join('') + '</div>' : ''; }
+  function extraHtml(key, idx, photos) {
+    const meta = [kmTxt(idx), wxTxt(key)].filter(Boolean).join(' · ');
+    return (meta ? '<p class="meta2">' + meta + '</p>' : '') + (photos.length ? '<p class="hint">📷 Från kameran (' + photos.length + ')</p><div class="ph">' + photos.map(photoTag).join('') + '</div>' : '') + clipLines(clipsAt(key));
+  }
+  function memSection(m) {
+    const el = document.createElement('section');
+    el.className = 'stop mem'; el.id = 'm-' + m.key;
+    el.innerHTML = '<div class="h"><span class="n mem">📷</span><span class="tm">' + clock(m.start) + (m.end - m.start > 60000 ? '–' + clock(m.end) : '') + '</span></div><h2>' + esc(mtitle(m)) + '</h2><p class="addr">' + m.photos.length + ' bild' + (m.photos.length > 1 ? 'er' : '') + (m.lat != null ? ' · <a href="https://www.google.com/maps/search/?api=1&query=' + m.lat.toFixed(6) + ',' + m.lng.toFixed(6) + '" target="_blank">Öppna i Google Maps</a>' : '') + '</p><div class="ph">' + m.photos.map(photoTag).join('') + '</div>' + extraHtml('m:' + m.key, m.idx, []);
+    return el;
+  }
+  function candSection(c) {
+    const el = document.createElement('section');
+    el.className = 'stop candsec'; el.id = 'cs-' + c.key;
+    el.innerHTML = '<div class="h"><span class="n cand">+</span><span class="tm">' + clock(c.t) + '–' + clock(c.end) + '</span></div><h2>' + esc(ctitle(c)) + '</h2><p class="addr">⏸ Stod still ' + hm(c.dur) + ' (hittat i GPS-spåret)</p>' + extraHtml('c:' + c.key, c.idx, []);
+    return el;
+  }
+  function renderVertical(w, LG) {
+    const main = document.querySelector('main'); if (!main) return;
+    if (!STATIC) {
+      STATIC = [].slice.call(main.querySelectorAll('section.stop[data-id]'));
+      STATIC.forEach(sec => { const ex = document.createElement('div'); ex.className = 'extra'; sec.appendChild(ex); });
+    }
+    const items = STATIC.map(sec => { const s = STOPS.find(x => x.id === sec.dataset.id) || {time: +sec.dataset.time || 0}; return {t: s.time, el: sec, key: 's:' + sec.dataset.id}; });
+    MEMS.filter(m => memInc(m) && attachOf(m) === '').forEach(m => items.push({t: m.start, el: memSection(m), key: 'm:' + m.key}));
+    CANDS_V.filter(c => cst(c).inc).forEach(c => items.push({t: c.t, el: candSection(c), key: 'c:' + c.key}));
+    items.sort((a, b) => a.t - b.t);
+    STATIC.forEach(sec => {
+      const id = sec.dataset.id, ph = [];
+      attachedTo(id).forEach(m => ph.push(...m.photos));
+      sec.querySelector('.extra').innerHTML = extraHtml('s:' + id, M[id] ? M[id].idx : null, ph);
+    });
+    const WK = {}; w.forEach(p => { WK[p.key] = p; });
+    const frag = document.createDocumentFragment(); let day = '';
+    items.forEach(it => {
+      if (dayK(it.t) !== day) { day = dayK(it.t); const h = document.createElement('h3'); h.className = 'day'; h.textContent = dayName(it.t); frag.appendChild(h); }
+      const lg = LG[it.key];
+      if (lg && WK[it.key]) {
+        const between = CL.filter(c => !c.at && c.next && c.next.key === it.key).length;
+        const d = document.createElement('div'); d.className = 'vleg';
+        d.textContent = '↓ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' körtid' : '') + (between ? ' · 🎬 ' + between + ' klipp under körningen' : '');
+        frag.appendChild(d);
+      }
+      frag.appendChild(it.el);
+    });
+    main.innerHTML = ''; main.appendChild(frag);
   }
 
-  /* ----- export ----- */
-  function xml(s) { return esc(s); }
-  function fname(ext) { return (D.trip.name || 'resa').replace(/[^\wåäöÅÄÖ .-]/g, '').trim().replace(/\s+/g, '-') + ext; }
-  function download(text, name, type) {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: type})); a.download = name;
-    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
-  }
-  function descOf(p) { return [p.note, (p.tags || []).join(', '), p.address].filter(Boolean).join('\n'); }
-  function exportGPX() {
-    var w = wps().filter(function (p) { return p.lat != null; }), o = ['<?xml version="1.0" encoding="UTF-8"?>', '<gpx version="1.1" creator="Färdminne" xmlns="http://www.topografix.com/GPX/1/1">', '  <metadata><name>' + xml(D.trip.name) + '</name></metadata>'];
-    w.forEach(function (p, i) {
-      var d = descOf(p);
-      o.push('  <wpt lat="' + p.lat.toFixed(6) + '" lon="' + p.lng.toFixed(6) + '">' + (p.ele != null ? '<ele>' + p.ele.toFixed(1) + '</ele>' : '') + '<time>' + new Date(p.t).toISOString() + '</time><name>' + xml((i + 1) + '. ' + p.title) + '</name>' + (d ? '<desc>' + xml(d) + '</desc>' : '') + '<type>' + (p.kind === 'stop' ? 'Färdminne' : 'Från spåret') + '</type></wpt>');
+  /* ================= Tidslinje: vågrät ================= */
+  function renderHorizontal(w, LG) {
+    const box = $('htl'), clips = CL.slice().sort((a, b) => ptime(a) - ptime(b));
+    const times = [];
+    w.forEach(p => times.push(p.t, p.end || p.t));
+    clips.forEach(c => { const s = ptime(c); times.push(s, s + (c.dur || 0) * 1000); });
+    if (!times.length) { box.innerHTML = '<p class="hint" style="padding:16px">Inget att visa ännu.</p>'; $('htlLegend').innerHTML = ''; return; }
+    times.sort((a, b) => a - b);
+    const blocks = []; let bl = {s: times[0], e: times[0]};
+    times.forEach(t => { if (t - bl.e > 3 * 3600000) { blocks.push(bl); bl = {s: t, e: t}; } else bl.e = Math.max(bl.e, t); });
+    blocks.push(bl);
+    const pph = ST.zoom, GAP = 90, PADT = 20 * 60000; let x0 = 24;
+    blocks.forEach(b => { b.s -= PADT; b.e += PADT; b.x = x0; b.w = (b.e - b.s) / 3600000 * pph; x0 += b.w + GAP; });
+    const W = x0 - GAP + 200;
+    const X = t => { for (const b of blocks) if (t >= b.s && t <= b.e) return b.x + (t - b.s) / 3600000 * pph; const last = blocks[blocks.length - 1]; return t < blocks[0].s ? blocks[0].x : last.x + last.w; };
+    const AX = 46; let h = '<div class="haxis" style="top:' + AX + 'px;width:' + W + 'px"></div>';
+    blocks.forEach((b, i) => {
+      h += '<div class="hday" style="left:' + b.x + 'px">' + dayName(b.s + PADT) + '</div>';
+      if (i) h += '<div class="hbreak" style="left:' + (b.x - GAP / 2) + 'px;top:' + (AX - 9) + 'px">⋯</div>';
+      const step = (pph >= 480 ? 15 : pph >= 240 ? 30 : pph >= 90 ? 60 : pph >= 45 ? 120 : 180) * 60000;
+      for (let t = Math.ceil(b.s / step) * step; t <= b.e; t += step) h += '<div class="htick" style="left:' + X(t) + 'px;top:' + (AX - 18) + 'px">' + clock(t) + '</div>';
     });
+    const CW = 176, CH = 158, cTop = AX + 26, laneEnd = []; let lanes = 0;
+    w.forEach(p => {
+      const x = X(p.t); let ln = 0;
+      while (laneEnd[ln] != null && laneEnd[ln] > x - 8) ln++;
+      laneEnd[ln] = x + CW; lanes = Math.max(lanes, ln + 1); p._x = x; p._top = cTop + ln * (CH + 12);
+    });
+    w.forEach(p => {
+      const badge = p.kind === 'stop' ? p.n : p.kind === 'mem' ? '📷' : '⏸';
+      const meta = [kmTxt(p.idx), wxTxt(p.key, true)].filter(Boolean).join(' · ');
+      h += '<div class="hconn" style="left:' + p._x + 'px;top:' + AX + 'px;height:' + (p._top - AX) + 'px"></div><div class="hdot k-' + p.kind + '" style="left:' + p._x + 'px;top:' + AX + 'px"></div>';
+      h += '<div class="hcard k-' + p.kind + '" data-k="' + p.key + '" style="left:' + p._x + 'px;top:' + p._top + 'px"><div class="hc-top"><span class="hb">' + badge + '</span><b>' + clock(p.t) + (p.end - p.t > 60000 ? '–' + clock(p.end) : '') + '</b></div>' +
+        (p.thumb ? '<img src="' + p.thumb + '" alt="">' : '<div class="hc-noimg">' + (p.kind === 'cand' ? '⏸' : '📍') + '</div>') +
+        '<div class="hc-t">' + esc(p.title) + '</div><div class="hc-m">' + (meta || '&nbsp;') + '</div></div>';
+    });
+    const legTop = cTop + Math.max(1, lanes) * (CH + 12) + 20;
+    for (let i = 1; i < w.length; i++) {
+      const a = X(w[i - 1].end || w[i - 1].t), b = X(w[i].t), lg = LG[w[i].key];
+      if (b - a > 2) h += '<div class="hdrive" style="left:' + a + 'px;width:' + (b - a) + 'px;top:' + (legTop + 22) + 'px"></div>';
+      if (lg) h += '<div class="hleg" style="left:' + ((a + b) / 2) + 'px;top:' + (legTop + (i % 2 ? 0 : -16)) + 'px">' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) : '') + '</div>';
+    }
+    const clTop = legTop + 58, cEnd = []; let cl = 0;
+    if (clips.length) h += '<div class="hlbl" style="top:' + (clTop - 20) + 'px">🎬 Videoklipp</div>';
+    clips.forEach(c => {
+      const s = ptime(c), a = X(s), wd = Math.max(5, X(s + (c.dur || 0) * 1000) - a); let ln = 0;
+      while (cEnd[ln] != null && cEnd[ln] > a - 2) ln++;
+      cEnd[ln] = a + wd; cl = Math.max(cl, ln + 1);
+      h += '<div class="hclip" title="' + esc(c.name + ' · ' + c.cam + ' · ' + clockS(s) + ' · ' + dur(c.dur)) + '" style="left:' + a + 'px;width:' + wd + 'px;top:' + (clTop + ln * 24) + 'px;background:' + camColor(c.cam) + '">' + (wd > 70 ? esc(c.name) : '') + '</div>';
+    });
+    const H = clTop + cl * 24 + 24;
+    box.innerHTML = '<div class="hin" style="width:' + W + 'px;height:' + H + 'px">' + h + '</div>';
+    const cams = [...new Set(clips.map(c => c.cam))];
+    $('htlLegend').innerHTML = cams.map(n => '<span><span class="dot" style="background:' + camColor(n) + '"></span>' + esc(n) + '</span>').join('');
+  }
+  function showDetail(key) {
+    const det = $('htlDetail'); let el = null;
+    if (key.startsWith('s:')) { const sec = STATIC && STATIC.find(s => s.dataset.id === key.slice(2)); if (sec) el = sec.cloneNode(true); }
+    else if (key.startsWith('m:')) { const m = MEMS.find(x => x.key === key.slice(2)); if (m) el = memSection(m); }
+    else if (key.startsWith('c:')) { const c = CANDS_V.find(x => x.key === key.slice(2)); if (c) el = candSection(c); }
+    det.innerHTML = ''; if (el) { el.classList.remove('off'); det.appendChild(el); }
+    document.querySelectorAll('.hcard.sel').forEach(x => x.classList.remove('sel'));
+    const card = document.querySelector('.hcard[data-k="' + key + '"]'); if (card) card.classList.add('sel');
+  }
+  function jumpTo(key) {
+    if (ST.view === 'h') {
+      const c = document.querySelector('.hcard[data-k="' + key + '"]');
+      if (c) { c.scrollIntoView({behavior: 'smooth', inline: 'center', block: 'center'}); showDetail(key); }
+      return;
+    }
+    const el = key.startsWith('s:') ? document.querySelector('main section.stop[data-id="' + key.slice(2) + '"]') : $((key.startsWith('m:') ? 'm-' : 'cs-') + key.slice(2));
+    if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.style.outline = '3px solid #e88a00'; setTimeout(() => { el.style.outline = ''; }, 1600); }
+  }
+
+  /* ================= Rendering ================= */
+  let busy = false;
+  function renderAll() { if (busy) return; busy = true; try { doRender(); } finally { busy = false; } }
+  function doRender() {
+    buildMems();
+    CANDS_V = CANDS.filter(c => !MEMS.some(m => memInc(m) && m.lat != null && m.start < c.end + 600000 && m.end > c.t - 600000 && hav(m, c) < 500));
+    const w = wps(); matchClips(w);
+    const LG = legMap(w);
+    $('trkHint').innerHTML = T.length ? (HAS_T ? '✓ GPS-spåret är inläst och allt är matchat på klockslag.' : '⚠️ Spåret saknar tider – stoppen kopplas till närmaste punkt på vägen.') + ' <button class="btn sm" id="clr">Rensa spår</button>' : '';
+    renderStats(w); renderCams(); renderLists(w, LG); drawMap();
+    $('thumbT').checked = ST.thumbs; $('gap').value = ST.gap; $('thr').value = ST.thr; $('zoom').value = ST.zoom;
+    document.querySelectorAll('[data-tl]').forEach(b => b.classList.toggle('on', b.dataset.tl === ST.view));
+    const main = document.querySelector('main');
+    if (ST.view === 'h') { if (main) main.hidden = true; $('htlWrap').hidden = false; renderVertical(w, LG); renderHorizontal(w, LG); }
+    else { if (main) main.hidden = false; $('htlWrap').hidden = true; renderVertical(w, LG); }
+  }
+
+  /* ================= Export ================= */
+  const xml = esc;
+  const fname = ext => (D.trip.name || 'resa').replace(/[^\wåäöÅÄÖ .-]/g, '').trim().replace(/\s+/g, '-') + ext;
+  function download(text, name, type) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
+  }
+  const descOf = p => [p.note, (p.tags || []).join(', '), p.address, kmTxt(p.idx), wxTxt(p.key)].filter(Boolean).join('\n');
+  function exportGPX() {
+    const w = wps().filter(p => p.lat != null), o = ['<?xml version="1.0" encoding="UTF-8"?>', '<gpx version="1.1" creator="Färdminne" xmlns="http://www.topografix.com/GPX/1/1">', '  <metadata><name>' + xml(D.trip.name) + '</name></metadata>'];
+    w.forEach((p, i) => { const d = descOf(p); o.push('  <wpt lat="' + p.lat.toFixed(6) + '" lon="' + p.lng.toFixed(6) + '">' + (p.ele != null ? '<ele>' + p.ele.toFixed(1) + '</ele>' : '') + '<time>' + new Date(p.t).toISOString() + '</time><name>' + xml((i + 1) + '. ' + p.title) + '</name>' + (d ? '<desc>' + xml(d) + '</desc>' : '') + '<type>' + ({stop: 'Färdminne', mem: 'Minne (bilder)', cand: 'Från spåret'})[p.kind] + '</type></wpt>'); });
     if (T.length) {
       o.push('  <trk><name>' + xml(D.trip.name) + '</name>');
-      segments().forEach(function (sg) {
-        o.push('    <trkseg>');
-        sg.forEach(function (p) { o.push('      <trkpt lat="' + p.lat.toFixed(6) + '" lon="' + p.lng.toFixed(6) + '">' + (p.ele != null ? '<ele>' + p.ele.toFixed(1) + '</ele>' : '') + (p.t != null ? '<time>' + new Date(p.t).toISOString() + '</time>' : '') + '</trkpt>'); });
-        o.push('    </trkseg>');
-      });
+      segments().forEach(sg => { o.push('    <trkseg>'); sg.forEach(p => o.push('      <trkpt lat="' + p.lat.toFixed(6) + '" lon="' + p.lng.toFixed(6) + '">' + (p.ele != null ? '<ele>' + p.ele.toFixed(1) + '</ele>' : '') + (p.t != null ? '<time>' + new Date(p.t).toISOString() + '</time>' : '') + '</trkpt>')); o.push('    </trkseg>'); });
       o.push('  </trk>');
     }
     o.push('</gpx>');
     download(o.join('\n'), fname('-med-waypoints.gpx'), 'application/gpx+xml');
   }
   function exportKML() {
-    var w = wps().filter(function (p) { return p.lat != null; });
-    var o = ['<?xml version="1.0" encoding="UTF-8"?>', '<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + xml(D.trip.name) + '</name>',
-      '<Style id="rutt"><LineStyle><color>ff0f48d9</color><width>5</width></LineStyle></Style>'];
-    w.forEach(function (p, i) { o.push('<Placemark><name>' + xml((i + 1) + '. ' + p.title) + '</name><description>' + xml(descOf(p)) + '</description><TimeStamp><when>' + new Date(p.t).toISOString() + '</when></TimeStamp><Point><coordinates>' + p.lng.toFixed(6) + ',' + p.lat.toFixed(6) + ',0</coordinates></Point></Placemark>'); });
-    var segs = T.length ? segments() : [w];
-    segs.forEach(function (sg, i) {
-      if (sg.length < 2) return;
-      o.push('<Placemark><name>Rutt' + (segs.length > 1 ? ' ' + (i + 1) : '') + '</name><styleUrl>#rutt</styleUrl><LineString><tessellate>1</tessellate><altitudeMode>clampToGround</altitudeMode><coordinates>' + sg.map(function (p) { return p.lng.toFixed(6) + ',' + p.lat.toFixed(6) + ',0'; }).join(' ') + '</coordinates></LineString></Placemark>');
-    });
+    const w = wps().filter(p => p.lat != null);
+    const o = ['<?xml version="1.0" encoding="UTF-8"?>', '<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + xml(D.trip.name) + '</name>', '<Style id="rutt"><LineStyle><color>ff0f48d9</color><width>5</width></LineStyle></Style>'];
+    w.forEach((p, i) => o.push('<Placemark><name>' + xml((i + 1) + '. ' + p.title) + '</name><description>' + xml(descOf(p)) + '</description><TimeStamp><when>' + new Date(p.t).toISOString() + '</when></TimeStamp><Point><coordinates>' + p.lng.toFixed(6) + ',' + p.lat.toFixed(6) + ',0</coordinates></Point></Placemark>'));
+    const segs = T.length ? segments() : [w];
+    segs.forEach((sg, i) => { if (sg.length < 2) return; o.push('<Placemark><name>Rutt' + (segs.length > 1 ? ' ' + (i + 1) : '') + '</name><styleUrl>#rutt</styleUrl><LineString><tessellate>1</tessellate><altitudeMode>clampToGround</altitudeMode><coordinates>' + sg.map(p => p.lng.toFixed(6) + ',' + p.lat.toFixed(6) + ',0').join(' ') + '</coordinates></LineString></Placemark>'); });
     o.push('</Document></kml>');
     download(o.join('\n'), fname('.kml'), 'application/vnd.google-earth.kml+xml');
   }
   function legsText() {
-    var w = wps(), o = [D.trip.name.toUpperCase() + ' – sträckor', ''];
+    const w = wps(), o = [D.trip.name.toUpperCase() + ' – sträckor', ''];
     if (T.length) {
-      var all = leg(0, T.length - 1);
+      const all = leg(0, T.length - 1);
       o.push('Totalt: ' + km(CUM[CUM.length - 1]) + (all.mt != null ? ' · körtid ' + hm(all.mt) : ''));
-      perDay().forEach(function (d) { o.push('  ' + d.name + ': ' + km(d.d) + (d.mt != null ? ' · ' + hm(d.mt) : '')); });
+      perDay().forEach(d => o.push('  ' + d.name + ': ' + km(d.d) + (d.mt != null ? ' · ' + hm(d.mt) : '')));
       o.push('');
     }
-    var day = '';
-    w.forEach(function (p, i) {
+    let day = '';
+    w.forEach((p, i) => {
       if (dayK(p.t) !== day) { day = dayK(p.t); o.push('== ' + dayName(p.t) + ' =='); }
-      if (i) { var l = leg(w[i - 1].idx, p.idx); if (l) o.push('     ↓ ' + km(l.d) + (l.mt != null ? ' · ' + hm(l.mt) + ' körtid' : '')); }
-      o.push((i + 1) + '. ' + clock(p.t) + '  ' + p.title);
+      if (i) { const l = leg(w[i - 1].idx, p.idx); if (l) o.push('     ↓ ' + km(l.d) + (l.mt != null ? ' · ' + hm(l.mt) + ' körtid' : '')); }
+      const ex = [kmTxt(p.idx), wxTxt(p.key)].filter(Boolean).join(' · ');
+      o.push((i + 1) + '. ' + clock(p.t) + '  ' + (p.kind === 'mem' ? '📷 ' : '') + p.title + (ex ? '   (' + ex + ')' : ''));
     });
     return o.join('\n');
   }
+  function clipsCSV() {
+    const w = wps(), WK = {}; w.forEach(p => { WK[p.key] = p; });
+    const rows = [['Fil', 'Kamera', 'Datum', 'Start', 'Slut', 'Längd', 'Var', 'Tid osäker']];
+    CL.slice().sort((a, b) => ptime(a) - ptime(b)).forEach(c => { const s = ptime(c); rows.push([c.name, c.cam, dayK(s), clockS(s), clockS(s + (c.dur || 0) * 1000), dur(c.dur), clipPlace(c, WK).replace(/^[📍🏍]\s*/u, ''), c.weak ? 'ja' : '']); });
+    return '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  }
+  async function saveReport(btn) {
+    btn.disabled = true; setStatus('💾 Skapar uppdaterad rapport…');
+    try {
+      const photos = [];
+      for (const p of PH) { let img = p.img || null; if (!img && p.blob) img = await toDataURL(p.blob); photos.push({id: p.id, name: p.name, size: p.size, raw: p.raw, cam: p.cam, lat: p.lat, lng: p.lng, ele: p.ele, img, thumb: p.thumb}); }
+      save();
+      const extra = {v: 1, st: ST, hasT: HAS_T, track: T.map(p => [+p.lat.toFixed(6), +p.lng.toFixed(6), p.t, p.ele == null ? null : Math.round(p.ele * 10) / 10]), photos, clips: CL.map(c => ({id: c.id, name: c.name, size: c.size, cam: c.cam, raw: c.raw, dur: c.dur, lat: c.lat, lng: c.lng, weak: c.weak}))};
+      const json = JSON.stringify(extra).replace(/</g, '\\u003c'), tag = '<script type="application/json" id="fm-' + 'extra">', close = '</' + 'script>';
+      let html = ORIGINAL; const i = html.indexOf(tag);
+      if (i >= 0) html = html.slice(0, i) + tag + json + html.slice(html.indexOf(close, i));
+      else { const k = html.indexOf('<script id="fm-' + 'data"'), e = html.indexOf(close, k) + close.length; html = html.slice(0, e) + tag + json + close + html.slice(e); }
+      download(html, fname('-rapport.html'), 'text/html');
+      dirty = false; toast('✓ Rapporten sparad med allt du lagt till');
+    } catch (e) { toast('⚠️ Kunde inte spara: ' + e.message); }
+    btn.disabled = false; setStatus('');
+  }
 
-  /* ----- händelser ----- */
-  var panel = $('trk');
-  $('gpxIn').addEventListener('change', function (e) { loadFiles(e.target.files); e.target.value = ''; });
-  $('drop').addEventListener('click', function () { $('gpxIn').click(); });
-  document.addEventListener('dragover', function (e) { e.preventDefault(); document.body.classList.add('drag'); });
-  document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) document.body.classList.remove('drag'); });
-  document.addEventListener('drop', function (e) { e.preventDefault(); document.body.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files.length) { loadFiles(e.dataTransfer.files); $('trk').scrollIntoView({behavior: 'smooth'}); } });
-  panel.addEventListener('change', function (e) {
-    var t = e.target, d = t.dataset;
-    if (d.inc) { sst(d.inc).inc = t.checked; }
+  /* ================= Händelser ================= */
+  function route(files) {
+    files = [].slice.call(files);
+    const g = files.filter(f => /\.gpx$/i.test(f.name)), im = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|heic|heif|png|webp|dng)$/i.test(f.name)), vi = files.filter(f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|insv|360)$/i.test(f.name));
+    (async () => {
+      if (g.length) await addGPX(g);
+      if (im.length) await addPhotos(im);
+      if (vi.length) await addClips(vi);
+      if (!g.length && !im.length && !vi.length) toast('Okänd filtyp – dra in .gpx, bilder eller videoklipp');
+    })();
+  }
+  ['gpxIn', 'imgIn', 'vidIn'].forEach(id => $(id).addEventListener('change', e => { route(e.target.files); e.target.value = ''; }));
+  $('drop').addEventListener('click', () => $('anyIn').click());
+  $('anyIn').addEventListener('change', e => { route(e.target.files); e.target.value = ''; });
+  document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+  document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+  document.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files.length) route(e.dataTransfer.files); });
+  document.addEventListener('change', e => {
+    const t = e.target, d = t.dataset; let ch = true;
+    if (d.inc) sst(d.inc).inc = t.checked;
     else if (d.cinc) { ST.cands[d.cinc] = ST.cands[d.cinc] || {}; ST.cands[d.cinc].inc = t.checked; }
-    else if (d.pos) { sst(d.pos).pos = t.value; }
-    else if (d.title !== undefined || d.ctitle !== undefined) { save(); setTimeout(renderAll, 0); return; }
-    else if (t.id === 'thr') { ST.thr = Math.max(1, parseInt(t.value, 10) || 10); findCands(); geocodeCands(); }
+    else if (d.minc) { ST.mems[d.minc] = ST.mems[d.minc] || {}; ST.mems[d.minc].inc = t.checked; }
+    else if (d.attach !== undefined) { ST.mems[d.attach] = ST.mems[d.attach] || {}; ST.mems[d.attach].attach = t.value; }
+    else if (d.pos) sst(d.pos).pos = t.value;
+    else if (d.cam !== undefined) ST.camOff[d.cam] = parseInt(t.value, 10) || 0;
+    else if (d.title !== undefined || d.ctitle !== undefined || d.mtitle !== undefined) { save(); setTimeout(renderAll, 0); return; }
+    else if (t.id === 'thr') { ST.thr = Math.max(1, parseInt(t.value, 10) || 10); findCands(); geocodeQueue(); }
+    else if (t.id === 'gap') ST.gap = Math.max(1, parseInt(t.value, 10) || 20);
+    else if (t.id === 'thumbT') ST.thumbs = t.checked;
+    else ch = false;
+    if (ch) { save(); renderAll(); if (t.id === 'gap' || d.cam !== undefined) geocodeQueue(); }
+  });
+  document.addEventListener('input', e => {
+    const d = e.target.dataset;
+    if (d.title) sst(d.title).title = e.target.value;
+    else if (d.ctitle) { ST.cands[d.ctitle] = ST.cands[d.ctitle] || {inc: false}; ST.cands[d.ctitle].title = e.target.value; }
+    else if (d.mtitle) { ST.mems[d.mtitle] = ST.mems[d.mtitle] || {}; ST.mems[d.mtitle].title = e.target.value; }
+    else if (e.target.id === 'zoom') { ST.zoom = +e.target.value; save(); const w = wps(); renderHorizontal(w, legMap(w)); return; }
     else return;
-    save(); renderAll();
+    save();
   });
-  panel.addEventListener('input', function (e) {
-    var d = e.target.dataset;
-    if (d.title) { sst(d.title).title = e.target.value; save(); }
-    if (d.ctitle) { ST.cands[d.ctitle] = ST.cands[d.ctitle] || {inc: false}; ST.cands[d.ctitle].title = e.target.value; save(); }
-  });
-  panel.addEventListener('click', function (e) {
-    var id = e.target.id;
-    if (id === 'clr') clearTrack();
+  document.addEventListener('click', e => {
+    const t = e.target, id = t.id;
+    const full = t.closest && t.closest('img[data-full], main .ph img, #htlDetail .ph img');
+    if (full && !t.closest('.hcard')) { $('lbImg').src = full.dataset.full || full.src; $('lb').hidden = false; return; }
+    if (t.closest && t.closest('#lb')) { $('lb').hidden = true; return; }
+    const card = t.closest && t.closest('.hcard');
+    if (card) { showDetail(card.dataset.k); return; }
+    const tl = t.closest && t.closest('[data-tl]');
+    if (tl) { ST.view = tl.dataset.tl; save(); renderAll(); return; }
+    if (id === 'clr' && confirm('Ta bort GPS-spåret från rapporten?')) { T = []; CUM = []; HAS_T = false; M = {}; CANDS = []; fitted = false; dirty = true; renderAll(); }
     if (id === 'exGpx') exportGPX();
     if (id === 'exKml') exportKML();
     if (id === 'exTxt') download(legsText(), fname('-stracker.txt'), 'text/plain');
-    if (id === 'cpTxt') { var tx = legsText(); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { toast('✓ Kopierat'); }, function () { download(tx, fname('-stracker.txt'), 'text/plain'); }); }
-    if (id === 'resetSel' && confirm('Återställa alla val och rubriker i rapporten?')) { ST = {stops: {}, cands: {}, thr: ST.thr}; save(); renderAll(); }
+    if (id === 'exCsv') { if (!CL.length) toast('Inga videoklipp inlästa'); else download(clipsCSV(), fname('-klipplista.csv'), 'text/csv'); }
+    if (id === 'cpTxt') { const tx = legsText(); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => toast('✓ Kopierat'), () => download(tx, fname('-stracker.txt'), 'text/plain')); }
+    if (id === 'wxBtn') fetchWeather(t);
+    if (id === 'saveRep') saveReport(t);
+    if (id === 'clrMedia' && confirm('Ta bort alla inlästa bilder och videoklipp från rapporten?')) { PH = []; CL = []; MEMS = []; dirty = true; renderAll(); }
+    if (id === 'resetSel' && confirm('Återställa alla val, rubriker och tidsjusteringar?')) { ST = {stops: {}, cands: {}, mems: {}, thr: ST.thr, gap: ST.gap, camOff: {}, wx: ST.wx, view: ST.view, zoom: ST.zoom, thumbs: ST.thumbs, saved: 0}; save(); renderAll(); }
   });
-  $('thr').value = ST.thr;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('lb').hidden = true; });
+
+  /* ================= Start ================= */
+  if (X) {
+    if (X.track && X.track.length) { T = X.track.map(a => ({lat: a[0], lng: a[1], t: a[2], ele: a[3]})); calcTrack(); }
+    (X.photos || []).forEach(p => PH.push(Object.assign({}, p, {url: p.img || p.thumb || null, blob: null})));
+    CL = (X.clips || []).slice();
+  }
   initMap();
   renderAll();
 })();
+
 </script>
 
 <script>
@@ -1459,19 +2089,30 @@ function buildGPX(tripId) {
 }
 const blobToDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 const REPORT_PANEL = `<section class="panel" id="trk">
-<div class="ph-head"><h2>🛣 Spår &amp; waypoints</h2><label class="btn pri">＋ Lägg till GPX-spår<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple hidden></label></div>
-<p class="hint" id="trkHint"></p>
-<div class="drop" id="drop">Dra in GPX-filen från Sizzapp eller mobilappen här, eller klicka. Flera filer (t.ex. en per dag) går bra.</div>
+<div class="ph-head"><h2>🛠 Verktyg</h2><div class="addbtns">
+<label class="btn pri">🛣 ＋ GPX-spår<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple hidden></label>
+<label class="btn pri">📷 ＋ Bilder<input type="file" id="imgIn" accept="image/*,.heic,.heif" multiple hidden></label>
+<label class="btn pri">🎬 ＋ Videoklipp<input type="file" id="vidIn" accept="video/*,.mp4,.mov,.insv" multiple hidden></label>
+</div></div>
+<input type="file" id="anyIn" multiple hidden>
+<div class="drop" id="drop">Dra in GPX-spår, bilder och videoklipp här, gärna allt på en gång. Inget laddas upp, allt stannar på din dator.</div>
+<p class="hint" id="trkHint"></p><p id="status"></p>
 <div class="stats" id="stats"></div>
 <table class="days" id="days"></table>
 <div class="profwrap" id="profwrap" hidden><svg id="prof" viewBox="0 0 1000 150" preserveAspectRatio="none"></svg><div class="proflbl" id="proflbl"></div></div>
-<h3>Dina stopp <span class="thr">Bocka ur de som inte ska med · välj position · ändra rubrik</span></h3>
-<div id="wpList"></div>
-<h3>Föreslagna stopp från spåret <span class="thr">stod still minst <input id="thr" type="number" min="1" value="10"> min</span></h3>
-<div id="candList"></div>
-<div class="exp"><button class="btn pri" id="exGpx">⬇ GPX med waypoints</button><button class="btn" id="exKml">⬇ KML för Google Earth</button><button class="btn" id="exTxt">⬇ Sträckor (.txt)</button><button class="btn" id="cpTxt">📋 Kopiera sträckor</button><button class="btn" id="resetSel">Återställ val</button></div>
-<p class="hint">Valen sparas i den här webbläsaren. Bilder följer inte med i GPX/KML, de finns i rapporten här nedanför.</p>
-</section>`;
+<div class="tools"><button class="btn" id="wxBtn">🌦 Hämta väder</button><label><input type="checkbox" id="thumbT"> Bilder på kartan</label><button class="btn pri" id="saveRep">💾 Spara uppdaterad rapport</button></div>
+<p class="hint">Bilder, videoklipp och GPS-spår finns kvar nästa gång bara om du trycker <b>Spara uppdaterad rapport</b>. Dina val och rubriker sparas automatiskt i webbläsaren.</p>
+<details class="box" id="camBox" open hidden><summary>⏱ Kameror och klockor</summary><p class="hint">Gick kamerans klocka fel? Skriv hur många minuter som ska läggas till, t.ex. <b>12</b> om kameran låg 12 minuter efter, eller <b>-60</b> om den visade en timme för mycket.</p><table class="cams" id="camList"></table><p class="hint" id="camNote"></p></details>
+<details class="box" open><summary>📍 Dina stopp <span class="cnt" id="wpCount"></span></summary><p class="hint">Bocka ur de som inte ska med, välj position och ändra rubrik.</p><div id="wpList"></div></details>
+<details class="box" open><summary>📷 Minnen från bilder <span class="cnt" id="memCount"></span></summary><p class="thr">Gruppera bilder tagna inom <input id="gap" type="number" min="1" value="20"> min till ett minne.</p><div id="memList"></div></details>
+<details class="box"><summary>⏸ Föreslagna stopp från spåret <span class="cnt" id="candCount"></span></summary><p class="thr">Platser där du stod still minst <input id="thr" type="number" min="1" value="10"> min utan att trycka STOPP.</p><div id="candList"></div></details>
+<details class="box" open><summary>🎬 Videoklipp <span class="cnt" id="clipCount"></span></summary><div id="clipList"></div></details>
+<div class="exp"><button class="btn pri" id="exGpx">⬇ GPX med waypoints</button><button class="btn" id="exKml">⬇ KML för Google Earth</button><button class="btn" id="exTxt">⬇ Sträckor (.txt)</button><button class="btn" id="cpTxt">📋 Kopiera sträckor</button><button class="btn" id="exCsv">⬇ Klipplista (Excel/.csv)</button></div>
+<div class="exp" style="margin-top:0"><button class="btn sm" id="clrMedia">Ta bort bilder och klipp</button><button class="btn sm" id="resetSel">Återställ val</button></div>
+<p class="hint">Väderdata: Open-Meteo.com · Kartor och platsnamn: © OpenStreetMap. Bilder följer inte med i GPX och KML, men finns i rapporten.</p>
+</section>
+<section class="panel" id="tlsec"><div class="ph-head"><h2>🧭 Tidslinje</h2><div class="seg"><button data-tl="v">↕ Lodrät</button><button data-tl="h">↔ Vågrät</button></div></div></section>
+<div id="htlWrap" hidden><div class="htlbar"><label>🔍 Zoom <input type="range" id="zoom" min="30" max="900" step="10" value="120"></label><div id="htlLegend"></div></div><div id="htl"></div><div id="htlDetail"></div></div>`;
 async function buildReport(tripId) {
   const t = S.trips.get(tripId), list = tripStops(tripId);
   const css = `body{margin:0;font:16px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#f4f2ee;color:#1d1f22}header{background:#14181d;color:#fff;padding:28px 24px}header h1{margin:0}header p{margin:6px 0 0;color:#c9ced4}#map{height:420px;margin:0}main{max-width:960px;margin:0 auto;padding:10px 18px 60px}h3.day{margin:34px 0 10px;color:#c36b00}.stop{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}.h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.n{background:#ffa21f;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-weight:800}.tm{font-weight:800;font-size:20px}.gap{color:#777;font-size:14px}h2{margin:4px 0;font-size:20px}.addr{color:#666;margin:2px 0}.tags span{display:inline-block;background:#f1ece4;border-radius:99px;padding:1px 9px;margin:2px 4px 2px 0;font-size:14px}.note{white-space:pre-wrap;background:#fbf8f3;border-left:3px solid #ffa21f;padding:8px 12px;margin:10px 0}.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}.ph img{width:100%;border-radius:10px;display:block}audio{width:100%;margin-top:8px}.ln{font-size:14px}footer{text-align:center;color:#999;padding:20px;font-size:13px}.pin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffa21f;border:2px solid #222;font:800 12px sans-serif}`;
@@ -1482,7 +2123,7 @@ async function buildReport(tripId) {
     const s = list[i], dk = dayKey(s.time);
     if (dk !== day) { day = dk; parts.push(`<h3 class="day">${fmtDay(s.time)}</h3>`); }
     const prev = list[i - 1], gap = prev && dayKey(prev.time) === dk ? `<span class="gap">${fmtGap(s.time - prev.time)}</span>` : '';
-    parts.push(`<section class="stop" id="s${i + 1}" data-id="${s.id}"><div class="h"><span class="n">${i + 1}</span><span class="tm">${fmtTime(s.time)}</span>${gap}</div><h2>${esc(stopTitle(s, i + 1))}</h2>`);
+    parts.push(`<section class="stop" id="s${i + 1}" data-id="${s.id}" data-time="${s.time}"><div class="h"><span class="n">${i + 1}</span><span class="tm">${fmtTime(s.time)}</span>${gap}</div><h2>${esc(stopTitle(s, i + 1))}</h2>`);
     if (s.address && s.address !== s.title) parts.push(`<p class="addr">${esc(s.address)}</p>`);
     if (s.tags.length) parts.push(`<p class="tags">${s.tags.map(k => `<span>${TAG[k].e} ${TAG[k].l}</span>`).join('')}</p>`);
     if (s.note) parts.push(`<div class="note">${esc(s.note)}</div>`);
@@ -1496,7 +2137,7 @@ async function buildReport(tripId) {
     parts.push('</section>');
   }
   const data = {trip: {id: t.id, name: t.name}, stops: list.map((s, i) => ({id: s.id, n: i + 1, time: s.time, lat: s.lat, lng: s.lng, title: stopTitle(s, i + 1), note: s.note, tags: s.tags.map(k => TAG[k].l), address: s.address}))};
-  parts.push(`</main><footer>Skapad med Färdminne ${fmtShort(Date.now())}</footer><div class="toast" id="toast"></div>`);
+  parts.push(`</main><footer>Skapad med Färdminne ${fmtShort(Date.now())}</footer><div class="toast" id="toast"></div><div id="lb" hidden><img id="lbImg" alt=""></div>`);
   parts.push(`<script id="fm-data" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}<\/script>`);
   parts.push(`<script src="${LEAFLET_JS}"><\/script><script>${$('#tplReportJS').textContent}<\/script></body></html>`);
   return new Blob(parts, {type: 'text/html'});
