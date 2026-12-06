@@ -609,6 +609,10 @@ details.box[open]>summary:before{transform:rotate(90deg)}
 #lb img{max-width:96vw;max-height:94vh;object-fit:contain}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1f22;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5000}
 .toast.show{opacity:1}
+#map.picking{cursor:crosshair;outline:4px solid #e88a00}
+#map.picking .leaflet-container,#map.picking .leaflet-interactive{cursor:crosshair}
+#lbCap{position:fixed;left:0;right:0;bottom:0;color:#fff;background:rgba(0,0,0,.6);padding:10px 16px;font-size:14px;text-align:center}
+#lbCap:empty{display:none}
 
 </script>
 
@@ -646,8 +650,9 @@ details.box[open]>summary:before{transform:rotate(90deg)}
   const clock = t => new Date(t).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit'});
   const clockS = t => new Date(t).toLocaleTimeString('sv-SE', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
   const dayK = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-  const dayName = t => { const s = new Date(t).toLocaleDateString('sv-SE', {weekday: 'long', day: 'numeric', month: 'long'}); return s.charAt(0).toUpperCase() + s.slice(1); };
-  const dayShort = t => new Date(t).toLocaleDateString('sv-SE', {weekday: 'short', day: 'numeric', month: 'short'});
+  const yr = t => new Date(t).getFullYear() !== new Date().getFullYear() ? {year: 'numeric'} : {};
+  const dayName = t => { const s = new Date(t).toLocaleDateString('sv-SE', Object.assign({weekday: 'long', day: 'numeric', month: 'long'}, yr(t))); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const dayShort = t => new Date(t).toLocaleDateString('sv-SE', Object.assign({weekday: 'short', day: 'numeric', month: 'short'}, yr(t)));
   const kmAt = idx => idx == null || !CUM.length ? null : CUM[idx];
   const kmTxt = idx => { const v = kmAt(idx); return v == null ? '' : 'km ' + Math.round(v / 1000); };
   let toastT;
@@ -926,7 +931,10 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     dirty = true;
     const noT = PH.filter(p => p.raw == null).length;
     toast('✓ ' + n + ' bilder inlästa · ' + gps + ' med GPS' + (noT ? ' · ' + noT + ' utan tid' : ''));
-    if (noimg) setStatus('ℹ️ ' + noimg + ' bilder (troligen HEIC) kan inte visas i den här webbläsaren, men tid och plats är inlästa. Öppna rapporten i Safari för att se dem, eller exportera bilderna som JPEG.');
+    const msgs = [];
+    if (!gps) msgs.push('ℹ️ Ingen av bilderna innehöll GPS-position. Det händer när bilder skickas via Messenger, WhatsApp, Facebook eller mejl, eller med AirDrop utan "Alla bilddata". Bilderna placeras då efter klockslag på GPS-spåret, eller så väljer du plats på kartan.');
+    if (noimg) msgs.push('ℹ️ ' + noimg + ' bilder (troligen HEIC) kan inte visas i den här webbläsaren, men tid och plats är inlästa. Öppna rapporten i Safari för att se dem.');
+    setStatus(msgs.join('<br>'));
     renderAll(); geocodeQueue();
   }
 
@@ -944,6 +952,8 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     });
     MEMS.forEach(m => {
       m.lat = m.n ? m.la / m.n : null; m.lng = m.n ? m.lo / m.n : null; m.ele = m.el; m.src = m.n ? 'bilderna' : ''; m.idx = null;
+      const mp = ST.mems[m.key] && ST.mems[m.key].pos;
+      if (mp) { m.lat = mp.lat; m.lng = mp.lng; m.src = 'kartan (vald av dig)'; }
       if (T.length) {
         const mid = (m.start + m.end) / 2;
         if (inSpan(mid)) m.idx = nearestTime(mid); else if (m.lat != null) m.idx = nearestDist(m);
@@ -1112,7 +1122,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
   }
 
   /* ================= Karta ================= */
-  let map = null, Lt, Ls, fitted = false;
+  let map = null, Lt, Ls, fitted = false, pickKey = null;
   function initMap() {
     const el = $('map');
     if (!window.L) { el.style.display = 'none'; return; }
@@ -1120,6 +1130,14 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
     Lt = L.layerGroup().addTo(map); Ls = L.layerGroup().addTo(map);
     map.setView([62.5, 16], 5);
+    map.on('click', e => {
+      if (!pickKey) return;
+      mst({key: pickKey}).pos = {lat: e.latlng.lat, lng: e.latlng.lng};
+      delete PLACES['m:' + pickKey];
+      const k = pickKey; pickKey = null; $('map').classList.remove('picking');
+      save(); renderAll(); geocodeQueue(); toast('✓ Plats vald');
+      const row = $('mr-' + k); if (row) row.scrollIntoView({behavior: 'smooth', block: 'center'});
+    });
   }
   const icon = (txt, cls) => L.divIcon({className: 'pin ' + (cls || ''), html: '<span>' + txt + '</span>', iconSize: [26, 26], iconAnchor: [13, 13]});
   const thumbIcon = (src, label, cls) => L.divIcon({className: 'tpin ' + (cls || ''), html: '<img src="' + src + '" alt=""><b>' + label + '</b>', iconSize: [48, 48], iconAnchor: [24, 24]});
@@ -1228,8 +1246,10 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     MEMS.forEach(m => {
       const o = mst(m), inc = memInc(m), at = attachOf(m), key = 'm:' + m.key;
       const opts = '<option value=""' + (at === '' ? ' selected' : '') + '>Eget minne</option>' + m.near.map(x => '<option value="' + x.s.id + '"' + (at === x.s.id ? ' selected' : '') + '>Stopp ' + x.s.n + ' · ' + esc(title(x.s)) + ' (' + (x.dt ? hm(x.dt) + ' ifrån' : 'samtidigt') + (x.d != null ? ', ' + dist(x.d) : '') + ')</option>').join('');
-      const thumbs = m.photos.slice(0, 10).map(p => p.thumb ? '<img src="' + p.thumb + '" data-full="' + (p.url || p.thumb) + '" alt="">' : '<span class="nothumb" title="' + esc(p.name) + '">HEIC</span>').join('') + (m.photos.length > 10 ? '<span class="more">+' + (m.photos.length - 10) + '</span>' : '');
-      const posT = m.lat == null ? '<span class="warn">⚠️ Ingen position – läs in GPX-spåret så placeras minnet på rutten</span>' : '📍 Position från ' + m.src;
+      const thumbs = m.photos.slice(0, 10).map(p => p.thumb ? '<img src="' + p.thumb + '" data-full="' + (p.url || p.thumb) + '" data-pid="' + p.id + '" alt="">' : '<span class="nothumb" title="' + esc(p.name) + '">HEIC</span>').join('') + (m.photos.length > 10 ? '<span class="more">+' + (m.photos.length - 10) + '</span>' : '');
+      const gpsN = m.photos.filter(p => p.lat != null).length;
+      const posT = (m.lat == null ? '<span class="warn">⚠️ Bilderna saknar GPS-position' + (T.length ? '' : ' – läs in GPX-spåret eller välj plats') + '</span>' : '📍 Position från ' + m.src) +
+        ' <span class="hint">(' + gpsN + ' av ' + m.photos.length + ' bilder har GPS)</span> <button class="btn sm" data-pick="' + m.key + '">🗺 ' + (m.lat == null ? 'Välj plats på kartan' : 'Flytta på kartan') + '</button>' + (mst(m).pos ? ' <button class="btn sm" data-unpick="' + m.key + '">Återställ plats</button>' : '');
       const extra = [posT, kmTxt(m.idx), at === '' ? wxTxt(key) : ''].filter(Boolean).join(' · ');
       mh += '<div class="wp memr' + (inc ? '' : ' off') + '" id="mr-' + m.key + '"><label class="inc"><input type="checkbox" data-minc="' + m.key + '"' + (inc ? ' checked' : '') + '><span class="n mem">📷</span></label>' +
         '<div class="main"><div class="top"><span class="tm">' + dayShort(m.start) + ' ' + clock(m.start) + (m.end - m.start > 60000 ? '–' + clock(m.end) : '') + ' · ' + m.photos.length + ' bild' + (m.photos.length > 1 ? 'er' : '') + '</span>' +
@@ -1237,6 +1257,9 @@ details.box[open]>summary:before{transform:rotate(90deg)}
         '<div class="strip">' + thumbs + '</div><div class="sub">' + extra + '</div>' +
         '<div class="sub"><label>Lägg till i: <select data-attach="' + m.key + '">' + opts + '</select></label></div>' + (inc && at === '' ? legHtml(LG[key]) : '') + '</div></div>';
     });
+    const tA = STOPS.length ? STOPS[0].time : (T.length ? T[0].t : null), tB = STOPS.length ? STOPS[STOPS.length - 1].time : (T.length ? T[T.length - 1].t : null);
+    const far = tA == null ? [] : MEMS.filter(m => m.end < tA - 2 * 864e5 || m.start > tB + 2 * 864e5);
+    if (far.length) mh = '<p class="warn">ℹ️ ' + far.length + ' minne' + (far.length > 1 ? 'n' : '') + ' är från andra datum än resan (t.ex. ' + dayShort(far[0].start) + '). Kontrollera att det är rätt bilder, eller om kamerans klocka gick fel.</p>' + mh;
     $('memList').innerHTML = PH.length ? (mh || '<p class="hint">Inga bilder med tidsinformation.</p>') : '<p class="hint">Dra in bilder från telefonen eller kameran. Bilder tagna nära varandra blir ett minne. Bilder med GPS hamnar på rätt plats, och bilder utan GPS placeras på spåret efter klockslag.</p>';
     $('memCount').textContent = MEMS.length;
 
@@ -1271,7 +1294,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
 
   /* ================= Tidslinje: lodrät ================= */
   let STATIC = null;
-  function photoTag(p) { return p.thumb || p.url ? '<img src="' + (p.thumb || p.url) + '" data-full="' + (p.url || p.thumb) + '" loading="lazy" alt="">' : '<div class="noimg">📷 ' + esc(p.name) + '<br><small>Kan inte visas i den här webbläsaren (HEIC)</small></div>'; }
+  function photoTag(p) { return p.thumb || p.url ? '<img src="' + (p.thumb || p.url) + '" data-full="' + (p.url || p.thumb) + '" data-pid="' + p.id + '" loading="lazy" alt="">' : '<div class="noimg">📷 ' + esc(p.name) + '<br><small>Kan inte visas i den här webbläsaren (HEIC)</small></div>'; }
   function clipsAt(key) { return CL.filter(c => c.at === key).sort((a, b) => ptime(a) - ptime(b)); }
   function clipLines(list) { return list.length ? '<div class="vclips">' + list.map(c => '<div>🎬 <b>' + esc(c.name) + '</b> · ' + clockS(ptime(c)) + ' · ' + dur(c.dur) + ' <span class="hint">' + esc(c.cam) + '</span></div>').join('') + '</div>' : ''; }
   function extraHtml(key, idx, photos) {
@@ -1524,7 +1547,20 @@ details.box[open]>summary:before{transform:rotate(90deg)}
   document.addEventListener('click', e => {
     const t = e.target, id = t.id;
     const full = t.closest && t.closest('img[data-full], main .ph img, #htlDetail .ph img');
-    if (full && !t.closest('.hcard')) { $('lbImg').src = full.dataset.full || full.src; $('lb').hidden = false; return; }
+    if (full && !t.closest('.hcard')) {
+      $('lbImg').src = full.dataset.full || full.src; $('lb').hidden = false;
+      const ph = full.dataset.pid && PH.find(x => x.id === full.dataset.pid), cap = $('lbCap');
+      if (cap) cap.textContent = ph ? [ph.name, ph.cam, ptime(ph) != null ? dayShort(ptime(ph)) + ' ' + clock(ptime(ph)) : 'ingen tid', ph.lat != null ? '📍 GPS: ' + ph.lat.toFixed(5) + ', ' + ph.lng.toFixed(5) : '❌ Ingen GPS i bilden'].join('  ·  ') : '';
+      return;
+    }
+    const pk = t.closest && t.closest('[data-pick]');
+    if (pk) {
+      if (!map) { toast('Kartan kräver internet'); return; }
+      pickKey = pk.dataset.pick; $('map').classList.add('picking'); $('map').scrollIntoView({behavior: 'smooth', block: 'center'});
+      toast('Klicka på kartan där bilderna togs (Esc avbryter)'); return;
+    }
+    const up = t.closest && t.closest('[data-unpick]');
+    if (up) { delete mst({key: up.dataset.unpick}).pos; save(); renderAll(); return; }
     if (t.closest && t.closest('#lb')) { $('lb').hidden = true; return; }
     const card = t.closest && t.closest('.hcard');
     if (card) { showDetail(card.dataset.k); return; }
@@ -1541,7 +1577,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     if (id === 'clrMedia' && confirm('Ta bort alla inlästa bilder och videoklipp från rapporten?')) { PH = []; CL = []; MEMS = []; dirty = true; renderAll(); }
     if (id === 'resetSel' && confirm('Återställa alla val, rubriker och tidsjusteringar?')) { ST = {stops: {}, cands: {}, mems: {}, thr: ST.thr, gap: ST.gap, camOff: {}, wx: ST.wx, view: ST.view, zoom: ST.zoom, thumbs: ST.thumbs, saved: 0}; save(); renderAll(); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('lb').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('lb').hidden = true; if (pickKey) { pickKey = null; $('map').classList.remove('picking'); } } });
 
   /* ================= Start ================= */
   if (X) {
@@ -2137,7 +2173,7 @@ async function buildReport(tripId) {
     parts.push('</section>');
   }
   const data = {trip: {id: t.id, name: t.name}, stops: list.map((s, i) => ({id: s.id, n: i + 1, time: s.time, lat: s.lat, lng: s.lng, title: stopTitle(s, i + 1), note: s.note, tags: s.tags.map(k => TAG[k].l), address: s.address}))};
-  parts.push(`</main><footer>Skapad med Färdminne ${fmtShort(Date.now())}</footer><div class="toast" id="toast"></div><div id="lb" hidden><img id="lbImg" alt=""></div>`);
+  parts.push(`</main><footer>Skapad med Färdminne ${fmtShort(Date.now())}</footer><div class="toast" id="toast"></div><div id="lb" hidden><img id="lbImg" alt=""><div id="lbCap"></div></div>`);
   parts.push(`<script id="fm-data" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}<\/script>`);
   parts.push(`<script src="${LEAFLET_JS}"><\/script><script>${$('#tplReportJS').textContent}<\/script></body></html>`);
   return new Blob(parts, {type: 'text/html'});
