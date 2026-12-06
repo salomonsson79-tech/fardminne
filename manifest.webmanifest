@@ -1,7 +1,7 @@
 {
-  "name": "Färdminne – MC-resedagbok",
+  "name": "Färdminne – resedagbok",
   "short_name": "Färdminne",
-  "description": "Spara stopp, bilder och röstmemon under MC-resan och få en tidslinje till YouTube-videon.",
+  "description": "Spara stopp, bilder och röstmemon under resan och få en tidslinje till YouTube-videon.",
   "lang": "sv",
   "start_url": "./",
   "scope": "./",

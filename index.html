@@ -293,7 +293,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
 </main>
 
 <nav class="tabbar">
-  <button data-view="ride" class="on"><span class="i">🏍️</span>Kör</button>
+  <button data-view="ride" class="on"><span class="i">📍</span>Stopp</button>
   <button data-view="tl"><span class="i">🧭</span>Tidslinje</button>
   <button data-view="ex"><span class="i">🎬</span>Export</button>
   <button data-view="trips"><span class="i">🗂️</span>Resor</button>
@@ -342,7 +342,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
   <div class="ov-body">
     <div class="intro">
       <h2>👋 Välkommen till Färdminne</h2>
-      Appen är en dagbok för din MC-resa. <b>Du stannar → trycker STOPP → klart.</b> Platsen och tiden sparas. Efter resan har du alla stopp i en tidslinje som hjälper dig att göra YouTube-videon.
+      Appen är en dagbok för alla sorters resor: med motorcykel, bil, husbil, båt, cykel eller till fots. <b>Du stannar → trycker STOPP → klart.</b> Platsen och tiden sparas. Efter resan har du alla stopp i en tidslinje som hjälper dig att göra YouTube-videon.
       <div class="tip">Tryck på en rubrik nedan för att läsa den. Börja med nummer 1.</div>
     </div>
 
@@ -362,7 +362,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
     </div></details>
 
     <details><summary><span class="num">3</span>Innan resan</summary><div class="in">
-      <ol><li>Tryck på <span class="k">🗂️ Resor</span> längst ner.</li><li>Tryck <span class="k">＋ Ny resa</span>.</li><li>Skriv ett namn, t.ex. <i>Norrlandsturen 2026</i>, och tryck OK.</li></ol>
+      <ol><li>Tryck på <span class="k">🗂️ Resor</span> längst ner.</li><li>Tryck <span class="k">＋ Ny resa</span>.</li><li>Skriv ett namn, t.ex. <i>Norrlandsturen 2026</i>, och tryck OK.</li><li>Välj <b>färdsätt</b> (motorcykel, bil, båt, cykel …) på resans kort.</li></ol>
       <p>Nu är resan <b>AKTIV</b>. Alla nya stopp hamnar i den.</p>
       <div class="tip">Glömde du? Ingen fara. Om du trycker STOPP utan någon resa skapas en automatiskt, och du kan byta namn på den senare.</div>
     </div></details>
@@ -373,7 +373,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
       <p>Ett fönster öppnas där du <b>kan</b> lägga till mer om du vill:</p>
       <ul><li><b>Taggar</b>: tryck t.ex. ☕ Fika eller ⭐ Höjdpunkt.</li><li><b>Anteckning</b>: skriv vad som hände.</li><li><span class="k">📷 Ta foto</span>: ta en bild som minne.</li><li><span class="k">🎙 Spela in röstmemo</span>: prata in en kommentar. Tryck igen för att stoppa.</li></ul>
       <p>Tryck <span class="k">‹ Klar</span> uppe till vänster när du är färdig. Allt sparas automatiskt.</p>
-      <div class="tip"><b>Har du handskar på?</b> Använd <span class="k">📷 Stopp + foto</span> eller <span class="k">🎙 Stopp + röst</span>. Då sparas stoppet och kameran eller inspelningen startar direkt. Det är ofta enklare att prata in ett röstmemo än att skriva.</div>
+      <div class="tip"><b>Har du handskar på eller bråttom?</b> Använd <span class="k">📷 Stopp + foto</span> eller <span class="k">🎙 Stopp + röst</span>. Då sparas stoppet och kameran eller inspelningen startar direkt. Det är ofta enklare att prata in ett röstmemo än att skriva.</div>
     </div></details>
 
     <details><summary><span class="num">5</span>Ingen täckning?</summary><div class="in">
@@ -412,7 +412,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
         <li>Öppna <b>rapportfilen</b> från steg 7 på datorn. Dubbelklicka så öppnas den i webbläsaren.</li>
         <li>Exportera resans rutt som <b>GPX</b> från din GPS-app.</li>
         <li><b>Dra in GPX-filen</b> i rapporten, eller klicka <span class="k">＋ Lägg till GPX-spår</span>.</li>
-        <li>Rutten och dina stopp syns på kartan, med kilometer och körtid mellan stoppen.</li>
+        <li>Rutten och dina stopp syns på kartan, med avstånd och färdtid mellan stoppen.</li>
         <li><b>Bocka ur</b> stopp som inte ska vara med.</li>
         <li>Välj <b>Mobilens position</b> eller <b>Spårets position</b> för varje stopp.</li>
         <li>Under <b>Föreslagna stopp</b> ser du platser där du stod still utan att trycka STOPP. Bocka i de du vill ha med och ge dem ett namn.</li>
@@ -613,6 +613,150 @@ details.box[open]>summary:before{transform:rotate(90deg)}
 #map.picking .leaflet-container,#map.picking .leaflet-interactive{cursor:crosshair}
 #lbCap{position:fixed;left:0;right:0;bottom:0;color:#fff;background:rgba(0,0,0,.6);padding:10px 16px;font-size:14px;text-align:center}
 #lbCap:empty{display:none}
+#rhelp{position:fixed;inset:0;background:rgba(20,24,29,.55);z-index:4500;display:flex;justify-content:center;align-items:flex-start;padding:30px 16px;overflow-y:auto}
+.rh-box{background:#f4f2ee;border-radius:18px;max-width:820px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.rh-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;background:#14181d;color:#fff;font-size:18px;position:sticky;top:0}
+.rh-body{padding:16px 20px 24px}
+.rh-intro{background:#fff;border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.rh-intro p{margin:6px 0}
+.rh-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.rh-steps div{background:#fff7ea;border:1px solid #f1d7a8;border-radius:12px;padding:10px;font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center}
+.rh-steps span{flex:none;width:26px;height:26px;border-radius:50%;background:#ffa21f;display:grid;place-items:center;font-weight:800}
+#rhelp details{background:#fff;border-radius:12px;margin:8px 0;overflow:hidden}
+#rhelp summary{cursor:pointer;padding:12px 16px;font-weight:800;font-size:17px;list-style:none}
+#rhelp summary::-webkit-details-marker{display:none}
+#rhelp summary:after{content:" ▾";color:#c36b00}
+#rhelp details>div{padding:0 18px 12px;font-size:15px;line-height:1.55}
+#rhelp li{margin:5px 0}
+.k{display:inline-block;background:#f1ece4;border:1px solid #ddd3c4;border-radius:7px;padding:0 7px;font-weight:700;white-space:nowrap;font-size:14px}
+.rh-tip{background:#eef8f0;border-left:4px solid #2f9e44;border-radius:8px;padding:8px 12px}
+.rh-q{font-weight:800;margin:14px 0 2px}
+
+</script>
+
+<!-- Mall: hjälpsida i rapporten -->
+<script type="text/plain" id="tplReportHelp">
+<div id="rhelp" hidden>
+<div class="rh-box">
+<div class="rh-bar"><b>❓ Hjälp – redigera resan på datorn</b><button class="btn" id="helpClose">Stäng ✕</button></div>
+<div class="rh-body">
+<div class="rh-intro">
+<p>Rapporten är din resa på datorn. Här kan du bygga ut tidslinjen med <b>GPS-spår</b>, <b>bilder</b> och <b>videoklipp</b>, rensa bort det som inte ska med och exportera allt du behöver för videon. Det fungerar för alla sorters resor: motorcykel, bil, båt, cykel eller till fots.</p>
+<p><b>Allt sker på din dator.</b> Inga filer laddas upp någonstans.</p>
+<div class="rh-steps">
+<div><span>1</span>Dra in filer: GPS-spår, bilder och videoklipp</div>
+<div><span>2</span>Bocka ur och döp om det som ska med</div>
+<div><span>3</span>Exportera det du behöver</div>
+<div><span>4</span>💾 Spara uppdaterad rapport</div>
+</div>
+</div>
+
+<details open><summary>📂 Lägga till filer</summary><div>
+<ol>
+<li>Markera filerna i Utforskaren (Windows) eller Finder (Mac).</li>
+<li><b>Dra in dem var som helst i rapporten.</b> Du kan blanda GPS-spår, bilder och videoklipp, så sorteras de automatiskt.</li>
+<li>Du kan också använda knapparna <span class="k">＋ GPX-spår</span>, <span class="k">＋ Bilder</span> och <span class="k">＋ Videoklipp</span>.</li>
+</ol>
+<p><b>Var hittar jag GPS-spåret?</b> Exportera resan som <b>GPX</b> från appen eller enheten som spelade in rutten, t.ex. Sizzapp, Garmin, Strava, Komoot, Navionics eller en kartplotter. Har resan flera filer, t.ex. en per dag, drar du in alla.</p>
+<p class="rh-tip">Du kan lägga till fler filer senare. Samma fil läses inte in två gånger.</p>
+</div></details>
+
+<details><summary>📍 Dina stopp</summary><div>
+<ul>
+<li><b>Bocka ur</b> stopp som inte ska vara med. De tonas ner och följer inte med i exporterna.</li>
+<li><b>Ändra rubriken</b> genom att klicka i textrutan och skriva. Rubriken används överallt, i tidslinjen och i alla exporter.</li>
+<li><b>Mobilens eller spårets position:</b> när GPS-spåret är inläst kan du välja vilken position stoppet ska ha. Mobilens är där du stod, och spårets ligger på vägen eller farleden.</li>
+<li>Under varje stopp syns <b>avstånd och färdtid</b> från förra stoppet.</li>
+</ul>
+</div></details>
+
+<details><summary>📷 Minnen från bilder</summary><div>
+<ul>
+<li>Bilder tagna nära varandra i tid blir <b>ett minne</b>. Ändra gränsen i rutan <i>Gruppera bilder tagna inom … min</i>.</li>
+<li>Bilder <b>med GPS</b> hamnar där de togs. Bilder <b>utan GPS</b> placeras på GPS-spåret efter klockslag.</li>
+<li>Om ett minne ligger nära ett av dina stopp läggs bilderna till där. Det ändrar du under <span class="k">Lägg till i</span>, där du kan välja <i>Eget minne</i> eller ett annat stopp.</li>
+<li><b>Saknas positionen?</b> Tryck <span class="k">🗺 Välj plats på kartan</span> och klicka sedan på kartan där bilderna togs. Samma knapp flyttar ett minne som hamnat fel.</li>
+<li>Klicka på en bild för att se den i stort format, med filnamn, kamera, tid och om den har GPS.</li>
+</ul>
+</div></details>
+
+<details><summary>⏸ Föreslagna stopp</summary><div>
+<p>När GPS-spåret är inläst letar rapporten efter platser där du stod still en stund utan att trycka STOPP, t.ex. ett tankstopp, en hamn eller en paus. Bocka i de du vill ha med och ge dem ett namn. Ändra minsta tid i rutan <i>stod still minst … min</i>.</p>
+</div></details>
+
+<details><summary>🎬 Videoklipp och klipplista</summary><div>
+<ul>
+<li>Dra in klippen från kameran eller telefonen. Filerna <b>läses bara</b>, de kopieras inte och laddas inte upp.</li>
+<li>Listan visar när varje klipp spelades in, hur långt det är och om det togs <b>vid ett stopp</b> eller <b>på väg</b> mellan två stopp.</li>
+<li>I den vågräta tidslinjen syns klippen som färgade staplar, en färg per kamera.</li>
+<li>Med <span class="k">⬇ Klipplista</span> laddar du ner listan och kan öppna den i Excel eller Numbers.</li>
+</ul>
+</div></details>
+
+<details><summary>⏱ Kameror och klockor</summary><div>
+<p>Varje kamera har en egen klocka, och den går ofta fel. Då hamnar bilder och klipp på fel ställe i tidslinjen.</p>
+<ol>
+<li>Titta under <b>Kameror och klockor</b>. Där listas alla kameror som hittats.</li>
+<li>Skriv hur många <b>minuter</b> som ska läggas till: <b>12</b> om kameran låg 12 minuter efter, eller <b>-60</b> om den visade en timme för mycket (t.ex. vid sommartid).</li>
+<li>Alla bilder och klipp från den kameran flyttas direkt.</li>
+</ol>
+<p class="rh-tip"><b>Tips:</b> fotografera telefonens klocka med kameran någon gång under resan. Då ser du exakt hur mycket kamerans klocka skiljer.</p>
+<p>GoPro sparar lokal tid i sina klipp, så den justeras automatiskt. Stämmer det inte ändrar du siffran.</p>
+</div></details>
+
+<details><summary>🌦 Väder, kilometer och kartan</summary><div>
+<ul>
+<li><span class="k">🌦 Hämta väder</span> hämtar temperatur, väder och vind för varje stopp och minne. Det kräver internet.</li>
+<li>Avstånd från start visas på allt, t.ex. <i>km 212</i>. För båt visas nautiska mil (NM) och fart i knop.</li>
+<li><b>Bilder på kartan</b> visar små miniatyrer i stället för nummer. Klicka på en punkt på kartan för att hoppa till den i tidslinjen.</li>
+</ul>
+</div></details>
+
+<details><summary>🧭 Tidslinjen</summary><div>
+<ul>
+<li><span class="k">↕ Lodrät</span> visar allt uppifrån och ned med bilder, anteckningar, väder och klipp, och avstånd och färdtid mellan stoppen.</li>
+<li><span class="k">↔ Vågrät</span> visar resan som en tidsaxel, ungefär som i ett redigeringsprogram: kort för stopp och minnen, sträckorna, och videoklippen längst ner. Långa uppehåll, t.ex. nätter, kortas av med ⋯.</li>
+<li>Använd <b>zoomreglaget</b> för att se mer eller mindre detaljer, och scrolla åt sidan.</li>
+<li>Klicka på ett kort för att visa bilderna och detaljerna under tidslinjen.</li>
+</ul>
+</div></details>
+
+<details><summary>⬇ Exportera</summary><div>
+<ul>
+<li><b>GPX med waypoints:</b> rutten plus alla stopp och minnen som du valt. Den fungerar i t.ex. Map Animator, Google My Maps, Garmin och andra kartprogram.</li>
+<li><b>KML för Google Earth:</b> öppna filen i Google Earth Pro, markera <i>Rutt</i> och tryck på uppspelningsknappen för att flyga längs rutten. Spela in med skärminspelning så får du material till videon.</li>
+<li><b>Sträckor:</b> en textlista med avstånd, färdtid och väder mellan alla stopp. Den passar bra som underlag till berättarröst eller textskyltar.</li>
+<li><b>Klipplista:</b> alla videoklipp med tid och plats, för Excel.</li>
+</ul>
+</div></details>
+
+<details open><summary>💾 Spara – viktigt!</summary><div>
+<p>Bilder, videoklipp och GPS-spår som du drar in finns bara kvar tills du stänger fönstret. För att behålla dem:</p>
+<ol>
+<li>Tryck <span class="k">💾 Spara uppdaterad rapport</span>.</li>
+<li>En ny fil laddas ner, t.ex. <i>Resan-rapport.html</i>.</li>
+<li>Öppna <b>den nya filen</b> nästa gång. Där finns allt med. Den gamla kan du ta bort.</li>
+</ol>
+<p>Val, rubriker och tidsjusteringar sparas dessutom automatiskt i webbläsaren. Rapporten varnar om du försöker stänga utan att spara.</p>
+</div></details>
+
+<details><summary>🛠 Problem och lösningar</summary><div>
+<p class="rh-q">Bilderna hamnar inte på kartan</p>
+<p>Bilderna saknar troligen GPS-position. Klicka på en bild för att se det. Positionen tas bort om bilder skickas via Messenger, WhatsApp, Facebook eller mejl, eller med AirDrop utan "Alla bilddata". För över bilderna med kabel eller via iCloud Bilder i stället, läs in GPS-spåret, eller använd <span class="k">🗺 Välj plats på kartan</span>.</p>
+<p class="rh-q">Det står "HEIC" i stället för bilden</p>
+<p>iPhones bildformat HEIC kan inte visas i Chrome eller Firefox. Tid och position är ändå inlästa. Öppna rapporten i <b>Safari</b> på Mac, eller ställ in iPhone på <i>Inställningar → Kamera → Format → Mest kompatibelt</i>.</p>
+<p class="rh-q">Kartan syns inte</p>
+<p>Kartan kräver internet. Anslut datorn och ladda om sidan.</p>
+<p class="rh-q">Bilder eller klipp hamnar vid fel tid</p>
+<p>Kamerans klocka gick fel. Justera under <b>Kameror och klockor</b>.</p>
+<p class="rh-q">Bilder från fel datum</p>
+<p>Rapporten varnar om minnen är från andra datum än resan. Kontrollera att det är rätt bilder, eller om kamerans datum var fel inställt.</p>
+<p class="rh-q">Rapporten blir stor och långsam</p>
+<p>Varje bild bakas in i filen. Det går bra med hundratals bilder, men välj gärna ut de bästa i stället för alla.</p>
+</div></details>
+</div>
+</div>
+</div>
 
 </script>
 
@@ -643,7 +787,10 @@ details.box[open]>summary:before{transform:rotate(90deg)}
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const pad = n => (n < 10 ? '0' : '') + n;
   const hav = (a, b) => { const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 12742000 * Math.asin(Math.min(1, Math.sqrt(x))); };
-  const km = m => (m >= 100000 ? Math.round(m / 1000) : (m / 1000).toFixed(1).replace('.', ',')) + ' km';
+  const MODE = (D.trip && D.trip.mode) || 'annat', BOAT = MODE === 'bat', MOVE_MS = MODE === 'fots' ? 0.4 : 1;
+  const UNIT = BOAT ? 1852 : 1000, UL = BOAT ? 'NM' : 'km';
+  const km = m => (m / UNIT >= 100 ? Math.round(m / UNIT) : (m / UNIT).toFixed(1).replace('.', ',')) + ' ' + UL;
+  const spd = kmh => BOAT ? Math.round(kmh / 1.852) + ' knop' : Math.round(kmh) + ' km/h';
   const dist = m => m < 1000 ? Math.round(m) + ' m' : km(m);
   const hm = ms => { const min = Math.round(ms / 60000); if (min < 60) return min + ' min'; return Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : ''); };
   const dur = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ':' + pad(m) + ':' + pad(x) : m + ':' + pad(x); };
@@ -654,7 +801,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
   const dayName = t => { const s = new Date(t).toLocaleDateString('sv-SE', Object.assign({weekday: 'long', day: 'numeric', month: 'long'}, yr(t))); return s.charAt(0).toUpperCase() + s.slice(1); };
   const dayShort = t => new Date(t).toLocaleDateString('sv-SE', Object.assign({weekday: 'short', day: 'numeric', month: 'short'}, yr(t)));
   const kmAt = idx => idx == null || !CUM.length ? null : CUM[idx];
-  const kmTxt = idx => { const v = kmAt(idx); return v == null ? '' : 'km ' + Math.round(v / 1000); };
+  const kmTxt = idx => { const v = kmAt(idx); return v == null ? '' : UL + ' ' + Math.round(v / UNIT); };
   let toastT;
   function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
   function setStatus(h) { $('status').innerHTML = h || ''; }
@@ -733,7 +880,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     if (ia == null || ib == null || !T.length) return null;
     if (ib < ia) { const x = ia; ia = ib; ib = x; }
     let mt = 0;
-    if (HAS_T) for (let k = ia + 1; k <= ib; k++) { const dt = T[k].t - T[k - 1].t, dd = CUM[k] - CUM[k - 1]; if (dt > 0 && dt <= 300000 && dd / (dt / 1000) > 1) mt += dt; }
+    if (HAS_T) for (let k = ia + 1; k <= ib; k++) { const dt = T[k].t - T[k - 1].t, dd = CUM[k] - CUM[k - 1]; if (dt > 0 && dt <= 300000 && dd / (dt / 1000) > MOVE_MS) mt += dt; }
     return {d: CUM[ib] - CUM[ia], mt: HAS_T ? mt : null};
   }
   function segments() {
@@ -1182,11 +1329,11 @@ details.box[open]>summary:before{transform:rotate(90deg)}
       const tot = CUM[CUM.length - 1], all = leg(0, T.length - 1);
       cards.push(['Sträcka', km(tot)]);
       if (HAS_T) {
-        cards.push(['Körtid', hm(all.mt)], ['Total tid', hm(T[T.length - 1].t - T[0].t)]);
-        if (all.mt > 0) cards.push(['Snittfart i rörelse', Math.round(tot / 1000 / (all.mt / 3600000)) + ' km/h']);
+        cards.push(['Färdtid', hm(all.mt)], ['Total tid', hm(T[T.length - 1].t - T[0].t)]);
+        if (all.mt > 0) cards.push(['Snittfart i rörelse', spd(tot / 1000 / (all.mt / 3600000))]);
         const sp = [];
         for (let k = 1; k < T.length; k++) { const dt = (T[k].t - T[k - 1].t) / 1000; if (dt >= 2 && dt <= 120) sp.push((CUM[k] - CUM[k - 1]) / dt * 3.6); }
-        if (sp.length > 20) { sp.sort((a, b) => a - b); cards.push(['Toppfart (ca)', Math.round(sp[Math.floor(sp.length * 0.98)]) + ' km/h']); }
+        if (sp.length > 20) { sp.sort((a, b) => a - b); cards.push(['Toppfart (ca)', spd(sp[Math.floor(sp.length * 0.98)])]); }
       }
       const el = T.filter(p => p.ele != null).map(p => p.ele);
       if (el.length > 10) {
@@ -1201,7 +1348,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     if (CL.length) cards.push(['Videoklipp', CL.length + ' st · ' + dur(CL.reduce((a, c) => a + (c.dur || 0), 0))]);
     $('stats').innerHTML = cards.map(c => '<div class="stat"><b>' + c[1] + '</b><span>' + c[0] + '</span></div>').join('');
     const per = perDay();
-    $('days').innerHTML = per.length > 1 ? per.map(d => '<tr><td>' + d.name + '</td><td>' + km(d.d) + (d.mt != null ? ' · ' + hm(d.mt) + ' körtid' : '') + '</td></tr>').join('') : '';
+    $('days').innerHTML = per.length > 1 ? per.map(d => '<tr><td>' + d.name + '</td><td>' + km(d.d) + (d.mt != null ? ' · ' + hm(d.mt) + ' färdtid' : '') + '</td></tr>').join('') : '';
   }
   function renderProfile(ok, w) {
     const pw = $('profwrap'); pw.hidden = !ok; if (!ok) return;
@@ -1229,7 +1376,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     if (s.lat != null) return '<span>📍 Mobilens position' + (T.length ? ' – utanför spåret' : '') + '</span>';
     return '<span class="warn">⚠️ Ingen position</span>';
   }
-  const legHtml = lg => lg ? '<div class="leg">↳ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' körtid' : '') + ' från ' + esc(lg.from.title) + '</div>' : '';
+  const legHtml = lg => lg ? '<div class="leg">↳ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' färdtid' : '') + ' från ' + esc(lg.from.title) + '</div>' : '';
   function renderLists(w, LG) {
     let h = '';
     STOPS.forEach(s => {
@@ -1284,9 +1431,9 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     document.querySelectorAll('main .stop[data-id]').forEach(el => el.classList.toggle('off', !sst(el.dataset.id).inc));
   }
   function clipPlace(c, WK) {
-    const k = c.i0 != null ? ' · km ' + Math.round(CUM[c.i0] / 1000) + (c.i1 != null && c.i1 !== c.i0 ? '–' + Math.round(CUM[c.i1] / 1000) : '') : '';
+    const k = c.i0 != null ? ' · ' + UL + ' ' + Math.round(CUM[c.i0] / UNIT) + (c.i1 != null && Math.round(CUM[c.i1] / UNIT) !== Math.round(CUM[c.i0] / UNIT) ? '–' + Math.round(CUM[c.i1] / UNIT) : '') : '';
     if (c.at && WK[c.at]) return '📍 Vid ' + (WK[c.at].n ? WK[c.at].n + '. ' : '') + WK[c.at].title + k;
-    if (c.prev || c.next) return '🏍 Körning ' + (c.prev ? c.prev.title : 'start') + ' → ' + (c.next ? c.next.title : 'slut') + k;
+    if (c.prev || c.next) return '🧭 På väg ' + (c.prev ? c.prev.title : 'start') + ' → ' + (c.next ? c.next.title : 'slut') + k;
     return k ? k.slice(3) : '';
   }
   const CAMC = ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#f08c00', '#0c8599', '#c2255c', '#5c940d'];
@@ -1336,7 +1483,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
       if (lg && WK[it.key]) {
         const between = CL.filter(c => !c.at && c.next && c.next.key === it.key).length;
         const d = document.createElement('div'); d.className = 'vleg';
-        d.textContent = '↓ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' körtid' : '') + (between ? ' · 🎬 ' + between + ' klipp under körningen' : '');
+        d.textContent = '↓ ' + km(lg.l.d) + (lg.l.mt != null ? ' · ' + hm(lg.l.mt) + ' färdtid' : '') + (between ? ' · 🎬 ' + between + ' klipp under färden' : '');
         frag.appendChild(d);
       }
       frag.appendChild(it.el);
@@ -1467,14 +1614,14 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     const w = wps(), o = [D.trip.name.toUpperCase() + ' – sträckor', ''];
     if (T.length) {
       const all = leg(0, T.length - 1);
-      o.push('Totalt: ' + km(CUM[CUM.length - 1]) + (all.mt != null ? ' · körtid ' + hm(all.mt) : ''));
+      o.push('Totalt: ' + km(CUM[CUM.length - 1]) + (all.mt != null ? ' · färdtid ' + hm(all.mt) : ''));
       perDay().forEach(d => o.push('  ' + d.name + ': ' + km(d.d) + (d.mt != null ? ' · ' + hm(d.mt) : '')));
       o.push('');
     }
     let day = '';
     w.forEach((p, i) => {
       if (dayK(p.t) !== day) { day = dayK(p.t); o.push('== ' + dayName(p.t) + ' =='); }
-      if (i) { const l = leg(w[i - 1].idx, p.idx); if (l) o.push('     ↓ ' + km(l.d) + (l.mt != null ? ' · ' + hm(l.mt) + ' körtid' : '')); }
+      if (i) { const l = leg(w[i - 1].idx, p.idx); if (l) o.push('     ↓ ' + km(l.d) + (l.mt != null ? ' · ' + hm(l.mt) + ' färdtid' : '')); }
       const ex = [kmTxt(p.idx), wxTxt(p.key)].filter(Boolean).join(' · ');
       o.push((i + 1) + '. ' + clock(p.t) + '  ' + (p.kind === 'mem' ? '📷 ' : '') + p.title + (ex ? '   (' + ex + ')' : ''));
     });
@@ -1483,7 +1630,7 @@ details.box[open]>summary:before{transform:rotate(90deg)}
   function clipsCSV() {
     const w = wps(), WK = {}; w.forEach(p => { WK[p.key] = p; });
     const rows = [['Fil', 'Kamera', 'Datum', 'Start', 'Slut', 'Längd', 'Var', 'Tid osäker']];
-    CL.slice().sort((a, b) => ptime(a) - ptime(b)).forEach(c => { const s = ptime(c); rows.push([c.name, c.cam, dayK(s), clockS(s), clockS(s + (c.dur || 0) * 1000), dur(c.dur), clipPlace(c, WK).replace(/^[📍🏍]\s*/u, ''), c.weak ? 'ja' : '']); });
+    CL.slice().sort((a, b) => ptime(a) - ptime(b)).forEach(c => { const s = ptime(c); rows.push([c.name, c.cam, dayK(s), clockS(s), clockS(s + (c.dur || 0) * 1000), dur(c.dur), clipPlace(c, WK).replace(/^[📍🧭]\s*/u, ''), c.weak ? 'ja' : '']); });
     return '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   }
   async function saveReport(btn) {
@@ -1577,7 +1724,16 @@ details.box[open]>summary:before{transform:rotate(90deg)}
     if (id === 'clrMedia' && confirm('Ta bort alla inlästa bilder och videoklipp från rapporten?')) { PH = []; CL = []; MEMS = []; dirty = true; renderAll(); }
     if (id === 'resetSel' && confirm('Återställa alla val, rubriker och tidsjusteringar?')) { ST = {stops: {}, cands: {}, mems: {}, thr: ST.thr, gap: ST.gap, camOff: {}, wx: ST.wx, view: ST.view, zoom: ST.zoom, thumbs: ST.thumbs, saved: 0}; save(); renderAll(); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('lb').hidden = true; if (pickKey) { pickKey = null; $('map').classList.remove('picking'); } } });
+  const help = $('rhelp');
+  const openHelp = () => { if (help) { help.hidden = false; try { localStorage.setItem('fardminne-report-help', '1'); } catch (e) {} } };
+  if (help) {
+    $('helpOpen').addEventListener('click', openHelp);
+    $('helpClose').addEventListener('click', () => { help.hidden = true; });
+    help.addEventListener('click', e => { if (e.target === help) help.hidden = true; });
+    let seen = null; try { seen = localStorage.getItem('fardminne-report-help'); } catch (e) {}
+    if (!seen && !X) setTimeout(openHelp, 400);
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && help) help.hidden = true; if (e.key === 'Escape') { $('lb').hidden = true; if (pickKey) { pickKey = null; $('map').classList.remove('picking'); } } });
 
   /* ================= Start ================= */
   if (X) {
@@ -1616,7 +1772,8 @@ const isStandalone = () => matchMedia('(display-mode: standalone)').matches || n
 let toastT;
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 
-const TAGS = [['fika','☕','Fika'],['mat','🍔','Mat'],['utsikt','📸','Utsikt'],['hojdpunkt','⭐','Höjdpunkt'],['vag','🛣️','Bra väg'],['tank','⛽','Tank'],['paus','⏸️','Paus'],['mote','👋','Möte'],['problem','🔧','Problem'],['natt','🏕️','Övernattning']];
+const MODES = {mc: ['🏍️', 'Motorcykel'], bil: ['🚗', 'Bil'], husbil: ['🚐', 'Husbil/husvagn'], bat: ['⛵', 'Båt'], cykel: ['🚲', 'Cykel'], fots: ['🥾', 'Till fots'], kollektivt: ['🚆', 'Tåg/buss'], annat: ['🧭', 'Annat']};
+const TAGS = [['fika','☕','Fika'],['mat','🍔','Mat'],['utsikt','📸','Utsikt'],['hojdpunkt','⭐','Höjdpunkt'],['vag','🛣️','Fin sträcka'],['tank','⛽','Tanka/ladda'],['paus','⏸️','Paus'],['mote','👋','Möte'],['problem','🔧','Problem'],['natt','🏕️','Övernattning']];
 const TAG = Object.fromEntries(TAGS.map(([k, e, l]) => [k, {e, l}]));
 const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
@@ -1680,7 +1837,8 @@ function tripStops(tripId = S.active) { return [...S.stops.values()].filter(s =>
 function stopTitle(s, n) { return s.title || (s.tags[0] ? TAG[s.tags[0]].l : '') || ('Stopp ' + n); }
 
 async function newTrip(name) {
-  const t = {id: uid(), name: name || ('Resa ' + fmtShort(Date.now())), created: Date.now()};
+  const prev = [...S.trips.values()].sort((x, y) => y.created - x.created)[0];
+  const t = {id: uid(), name: name || ('Resa ' + fmtShort(Date.now())), created: Date.now(), mode: prev && prev.mode ? prev.mode : 'annat'};
   S.trips.set(t.id, t); await DB.put('trips', t); await setActive(t.id); return t;
 }
 async function setActive(id) { S.active = id; await DB.meta('active', id); }
@@ -1965,7 +2123,7 @@ async function pickerSearch() {
 /* ---------- Rendering av vyer ---------- */
 function renderHeader() {
   const t = S.trips.get(S.active);
-  $('#tripName').textContent = t ? t.name : 'Ingen resa – tryck STOPP';
+  $('#tripName').textContent = t ? MODES[t.mode || 'annat'][0] + ' ' + t.name : 'Ingen resa – tryck STOPP';
   const pend = [...S.stops.values()].filter(s => s.addr === 'pending').length;
   const p = $('#netPill');
   if (!navigator.onLine) { p.hidden = false; p.className = 'pill warn'; p.textContent = '📴 Offline' + (pend ? ` · ${pend} adr. väntar` : ''); }
@@ -2007,7 +2165,7 @@ function renderTimeline() {
   const t = S.trips.get(S.active), list = tripStops();
   if (!t || !list.length) {
     $('#tlStats').textContent = t ? '0 stopp' : '';
-    $('#tlList').innerHTML = `<div class="empty"><b>${t ? 'Inga stopp än' : 'Ingen resa ännu'}</b>Tryck STOPP under Kör när du stannar, eller lägg till ett stopp i efterhand med ＋ Stopp.</div>`;
+    $('#tlList').innerHTML = `<div class="empty"><b>${t ? 'Inga stopp än' : 'Ingen resa ännu'}</b>Tryck STOPP under 📍 Stopp när du stannar, eller lägg till ett stopp i efterhand med ＋ Stopp.</div>`;
     renderTlMap(list); return;
   }
   const days = new Set(list.map(s => dayKey(s.time))).size;
@@ -2044,6 +2202,7 @@ function renderTrips() {
     const on = t.id === S.active;
     return `<div class="card trip${on ? ' on' : ''}"><div><span class="nm">${esc(t.name)}</span>${on ? '<span class="badge">AKTIV</span>' : ''}</div>
       <div class="muted sm">${range} · ${l.length} stopp</div>
+      <label class="sm muted">Färdsätt<select data-mode="${t.id}" style="margin-top:4px">${Object.entries(MODES).map(([k, [e, n]]) => `<option value="${k}"${(t.mode || 'annat') === k ? ' selected' : ''}>${e} ${n}</option>`).join('')}</select></label>
       <div class="row">${on ? '' : `<button class="btn sm accent" data-act="use" data-t="${t.id}">Välj</button>`}<button class="btn sm" data-act="ren" data-t="${t.id}">Byt namn</button><button class="btn sm danger" data-act="del" data-t="${t.id}">Radera</button></div></div>`;
   }).join('') : '<div class="empty">Inga resor ännu.</div>';
   $('#backupInfo').innerHTML = S.lastBackup ? `Senaste backup: <b>${fmtShort(S.lastBackup)} ${fmtTime(S.lastBackup)}</b>` : '<b style="color:var(--accent)">Ingen backup gjord ännu.</b>';
@@ -2125,7 +2284,7 @@ function buildGPX(tripId) {
 }
 const blobToDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 const REPORT_PANEL = `<section class="panel" id="trk">
-<div class="ph-head"><h2>🛠 Verktyg</h2><div class="addbtns">
+<div class="ph-head"><h2>🛠 Verktyg <button class="btn sm" id="helpOpen">❓ Hjälp</button></h2><div class="addbtns">
 <label class="btn pri">🛣 ＋ GPX-spår<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple hidden></label>
 <label class="btn pri">📷 ＋ Bilder<input type="file" id="imgIn" accept="image/*,.heic,.heif" multiple hidden></label>
 <label class="btn pri">🎬 ＋ Videoklipp<input type="file" id="vidIn" accept="video/*,.mp4,.mov,.insv" multiple hidden></label>
@@ -2153,7 +2312,7 @@ async function buildReport(tripId) {
   const t = S.trips.get(tripId), list = tripStops(tripId);
   const css = `body{margin:0;font:16px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#f4f2ee;color:#1d1f22}header{background:#14181d;color:#fff;padding:28px 24px}header h1{margin:0}header p{margin:6px 0 0;color:#c9ced4}#map{height:420px;margin:0}main{max-width:960px;margin:0 auto;padding:10px 18px 60px}h3.day{margin:34px 0 10px;color:#c36b00}.stop{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}.h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.n{background:#ffa21f;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-weight:800}.tm{font-weight:800;font-size:20px}.gap{color:#777;font-size:14px}h2{margin:4px 0;font-size:20px}.addr{color:#666;margin:2px 0}.tags span{display:inline-block;background:#f1ece4;border-radius:99px;padding:1px 9px;margin:2px 4px 2px 0;font-size:14px}.note{white-space:pre-wrap;background:#fbf8f3;border-left:3px solid #ffa21f;padding:8px 12px;margin:10px 0}.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}.ph img{width:100%;border-radius:10px;display:block}audio{width:100%;margin-top:8px}.ln{font-size:14px}footer{text-align:center;color:#999;padding:20px;font-size:13px}.pin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffa21f;border:2px solid #222;font:800 12px sans-serif}`;
   const first = list[0] ? list[0].time : Date.now(), last = list.length ? list[list.length - 1].time : first;
-  const parts = [`<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.name)} – Färdminne</title><link rel="stylesheet" href="${LEAFLET_CSS}"><style>${css}${$('#tplReportCSS').textContent}</style></head><body><header><h1>${esc(t.name)}</h1><p>${dayKey(first) === dayKey(last) ? fmtDay(first) : fmtShort(first) + ' – ' + fmtShort(last)} · ${list.length} stopp</p></header><div id="map"></div>${REPORT_PANEL}<main>`];
+  const parts = [`<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.name)} – Färdminne</title><link rel="stylesheet" href="${LEAFLET_CSS}"><style>${css}${$('#tplReportCSS').textContent}</style></head><body><header><h1>${MODES[t.mode || 'annat'][0]} ${esc(t.name)}</h1><p>${dayKey(first) === dayKey(last) ? fmtDay(first) : fmtShort(first) + ' – ' + fmtShort(last)} · ${list.length} stopp</p></header><div id="map"></div>${REPORT_PANEL}<main>`];
   let day = '';
   for (let i = 0; i < list.length; i++) {
     const s = list[i], dk = dayKey(s.time);
@@ -2172,8 +2331,8 @@ async function buildReport(tripId) {
     if (s.lat != null) parts.push(`<p class="ln"><a href="${mapsLink(s)}" target="_blank">Öppna i Google Maps</a> · ${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</p>`);
     parts.push('</section>');
   }
-  const data = {trip: {id: t.id, name: t.name}, stops: list.map((s, i) => ({id: s.id, n: i + 1, time: s.time, lat: s.lat, lng: s.lng, title: stopTitle(s, i + 1), note: s.note, tags: s.tags.map(k => TAG[k].l), address: s.address}))};
-  parts.push(`</main><footer>Skapad med Färdminne ${fmtShort(Date.now())}</footer><div class="toast" id="toast"></div><div id="lb" hidden><img id="lbImg" alt=""><div id="lbCap"></div></div>`);
+  const data = {trip: {id: t.id, name: t.name, mode: t.mode || 'annat'}, stops: list.map((s, i) => ({id: s.id, n: i + 1, time: s.time, lat: s.lat, lng: s.lng, title: stopTitle(s, i + 1), note: s.note, tags: s.tags.map(k => TAG[k].l), address: s.address}))};
+  parts.push(`</main><footer>Skapad med Färdminne ${fmtShort(Date.now())}</footer><div class="toast" id="toast"></div>${$('#tplReportHelp').textContent}<div id="lb" hidden><img id="lbImg" alt=""><div id="lbCap"></div></div>`);
   parts.push(`<script id="fm-data" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}<\/script>`);
   parts.push(`<script src="${LEAFLET_JS}"><\/script><script>${$('#tplReportJS').textContent}<\/script></body></html>`);
   return new Blob(parts, {type: 'text/html'});
@@ -2366,6 +2525,7 @@ function bind() {
 
   // Resor
   $('#newTrip').onclick = async () => { const n = prompt('Namn på resan:', 'Resa ' + fmtShort(Date.now())); if (n === null) return; await newTrip(n.trim() || undefined); toast('✓ Ny resa skapad och vald'); refresh(); };
+  $('#tripList').onchange = async e => { const id = e.target.dataset.mode; if (!id) return; const t = S.trips.get(id); if (!t) return; t.mode = e.target.value; await DB.put('trips', t); toast(MODES[t.mode][0] + ' Färdsätt: ' + MODES[t.mode][1]); refresh(); };
   $('#tripList').onclick = async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const t = S.trips.get(b.dataset.t); if (!t) return;
